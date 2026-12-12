@@ -40,7 +40,7 @@
       const key = button.dataset.model;
       if (key === "manual" ? !data.pairs[0].options : !data.scores[key]) button.remove();
     });
-    get("result-copy").textContent = "The survey covers " + data.total_pairs.toLocaleString("en") +
+    get("result-copy").textContent = "The table covers " + data.total_pairs.toLocaleString("en") +
       " pairs. A record counts as correct when all four choices match the reference. " +
       "A pair requires two correct records. The flag score counts records where both claim checks match the reference.";
     get("conditions").textContent = data.summary || "";
@@ -48,6 +48,16 @@
       "The rule matches the target name and rejects negative status phrases from training and development. " +
       "It keeps a measurement only if one candidate remains in its group.";
     get("compute").textContent = data.platform || "";
+    if (data.scores.tuned && data.transfer) {
+      const {base,tuned} = data.scores;
+      get("recovery").textContent = "Among " + tuned.unknown + " quantities that lacked sufficient evidence, GPT-OSS still gave " +
+        base.unsupported + " estimates. The adapter gave " + tuned.unsupported + ". Of the " + tuned.informative +
+        " measurable quantities, the models recovered " + base.recovered + " and " + tuned.recovered + " respectively.";
+      get("field").hidden = false;
+      const score = data.transfer.by_scenario.replacement.tuned.pair;
+      get("field-result").textContent = "On field cases about replacing an observation, the adapter scored " + percent(score) +
+        ". Try Nacre-614. The last note tells you which stellar fit to discard.";
+    }
     for (const [key, title] of Object.entries(names)) {
       if (!data.scores[key]) continue;
       const row = element("tr", undefined, key);
@@ -214,6 +224,8 @@
     get("cases").value = index;
     get("case-number").textContent = "Pair " + (index + 1) + " of " + data.pairs.length;
     get("target").textContent = row.target;
+    get("source").textContent = pair.field ? "01  /  Individually written cases" : "01  /  Synthetic survey";
+    get("field").textContent = pair.field ? "Survey" : "Field cases";
     get("verdict").textContent = verdict;
     get("verdict").className = matched === 4 ? "good" : "bad";
     get("announcement").textContent = row.target + ", record " + (side ? "B" : "A") + ", " + (names[model] || "Your pick") + ". " + verdict;
@@ -232,7 +244,7 @@
 
   data.pairs.forEach((pair, i) => {
     const name = scenarios[pair.scenario] || pair.scenario.replaceAll("_", " ");
-    get("cases").add(new Option((i + 1) + " · " + name + " · " + pair.rows[0].target, i));
+    get("cases").add(new Option((i + 1) + " · " + (pair.field ? "Field / " : "") + name + " · " + pair.rows[0].target, i));
   });
   const choose = next => {
     index = (next + data.pairs.length) % data.pairs.length;
@@ -241,6 +253,7 @@
   };
   get("prev").onclick = () => choose(index - 1);
   get("next").onclick = () => choose(index + 1);
+  get("field").onclick = () => choose(data.pairs[index].field ? 0 : data.pairs.findIndex(p => p.field));
   get("cases").onchange = e => choose(Number(e.target.value));
   for (const button of document.querySelectorAll("[data-side]")) {
     button.onclick = () => { side = Number(button.dataset.side); render(); };

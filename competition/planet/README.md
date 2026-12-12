@@ -14,7 +14,15 @@ For an example, suppose a transit blocks 100 ppm of the light of a Sun-sized sta
 
 ## Reproduction
 
-Run from the root of this branch in the public Halo 1.3.1 Hopper image with an H200. Use an empty directory on persistent scratch for outputs. The example uses /tmp. No Hub token is needed to download the public base.
+Run from the root of this branch in the public Halo 1.3.1 Hopper image with an H200. To evaluate the selected weights, run
+
+```bash
+python -m competition.planet.reproduce
+```
+
+This command fetches the two adapter files by revision, verifies both hashes and prints the path to a fresh output directory. It uses no Hub token. During private review, cache the [snapshot](https://huggingface.co/mat092011/halo-planet-hunter/tree/9139de40cb1a3df6f7c5c2ac7c930cac990801d3) under your own account first. See the [run log](results/) for model selection and replay checks.
+
+To retrain, use an empty directory on persistent scratch for outputs. The example uses /tmp.
 
 ```bash
 python -m competition.planet.train --out /tmp/planet

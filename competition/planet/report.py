@@ -30,14 +30,19 @@ def build(scores: Path, destination: Path, platform: str):
     if not complete and report["split"] != "dev":
         raise ValueError("A preview must use development records")
     pairs = []
-    for seed in report["seeds"]:
-        records = scores / f"{report['split']}-{seed}.jsonl"
+    sources = [f"{report['split']}-{seed}" for seed in report["seeds"]]
+    if "field" in report:
+        sources.append("field")
+    for tag in sources:
+        records = scores / f"{tag}.jsonl"
         rows = [json.loads(line) for line in records.read_text(encoding="utf-8").splitlines()]
         for a, b in batched(rows, 2):
             if a["pair"] != b["pair"]:
                 raise ValueError("Mismatched IDs")
-            pairs.append({"scenario": a["scenario"], "rows": [a, b], "options": interventions(a)})
-    if len(pairs) != summary["pairs"]:
+            pairs.append(
+                {"scenario": a["scenario"], "rows": [a, b], "options": interventions(a), "field": tag == "field"}
+            )
+    if len(pairs) != summary["pairs"] + report.get("field", {}).get("pairs", 0):
         raise ValueError("Missing or duplicate results")
     description = "All pairs are available above."
     if len(report["seeds"]) > 1:
@@ -59,6 +64,7 @@ def build(scores: Path, destination: Path, platform: str):
         "total_pairs": summary["pairs"],
         "scores": summary["scores"],
         "summary": description,
+        "transfer": report.get("field"),
         "platform": platform,
     }
     shutil.copytree(Path(__file__).with_name("site"), destination)

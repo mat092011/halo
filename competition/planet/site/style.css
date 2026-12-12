@@ -97,6 +97,7 @@ section + section, footer { border-top: 1px solid var(--border) }
 .section-top { margin-bottom: 1.6rem; gap: 1.2rem }
 .case-picker, .switches, .switch { display: flex; align-items: center; gap: .5rem }
 .case-picker button { width: 44px; font-size: 1.15rem }
+#field { width: auto; padding: 0 .85rem; font-size: .85rem; color: var(--mint) }
 .case-picker select { padding: 0 .8rem; width: 230px; max-width: 100% }
 .board { border: 1px solid #354555; border-radius: 12px; overflow: hidden; background: var(--panel) }
 .controls { gap: 1rem; padding: 1.25rem 1.65rem; background: #142231; border-bottom: 1px solid #354555 }

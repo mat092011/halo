@@ -86,9 +86,9 @@
         <div class="intro">
           <div class="eyebrow">GPT-OSS 20B &nbsp; / &nbsp; Post-training</div>
           <h1>Planet Hunter</h1>
-          <p>Withdraw a star's velocity measurement and its planet can lose a mass estimate but keep its radius. Can a language model tell which evidence still counts?</p>
+          <p>Withdraw a transit measurement and the planet can lose its radius estimate but keep its mass. Can a language model tell which evidence still counts?</p>
           <div class="headline" id="headline" hidden>
-            <span>Both records correct</span>
+            <span>Survey pairs correct</span>
             <a href="#results"><span id="before"></span><span class="arrow"> &rarr; </span><strong id="after"></strong></a>
           </div>
         </div>
@@ -100,10 +100,11 @@
       <section id="replay" hidden>
         <div class="section-top">
           <div>
-            <div class="eyebrow">01 &nbsp; / &nbsp; Synthetic observations</div>
+            <div id="source" class="eyebrow">01 &nbsp; / &nbsp; Synthetic observations</div>
             <h2>Replay the evidence</h2>
           </div>
           <div class="case-picker">
+            <button type="button" id="field" hidden>Field cases</button>
             <button type="button" id="prev" aria-label="Previous pair">&larr;</button>
             <label>
               <span class="sr">Select an observation pair</span>
@@ -165,6 +166,9 @@
             <p id="result-copy"></p>
             <p id="conditions"></p>
             <p id="rule"></p>
+            <p id="field-result"></p>
+            <p id="recovery"></p>
+            <p>The rule knew the wording of the development survey and solved every pair there. A lookup table with the full vocabulary could also solve the generated test. The separate field cases ask whether the model follows references across notes.</p>
           </div>
           <table class="scores">
             <caption class="sr">Evaluation accuracy by selector</caption>
@@ -196,14 +200,19 @@
             <h3>Limits</h3>
             <p>The equations assume a circular orbit seen edge-on, a uniformly bright star, no extra light and a planet much less massive than the star. The calculator propagates independent errors to first order.</p>
             <p>The test uses synthetic logs with known labels. Its scores do not establish accuracy on real survey data. Even a matching flag can hide a wrong choice of evidence.</p>
+            <p>We also tried 100 short questions without a menu on addition, score lookup, medians, weekdays and letter case. The base answered 91 correctly and the adapter answered 94. It gained four median questions and lost one. This small check cannot rule out other regressions.</p>
             <p>See the <a href="https://exoplanetarchive.ipac.caltech.edu/docs/poet_calculations.html">NASA Exoplanet Archive equations</a>, <a href="https://doi.org/10.3847/0004-6256/152/2/41">IAU nominal radii and mass parameters</a> and <a href="https://physics.nist.gov/cuu/Uncertainty/combination.html">NIST uncertainty guide</a>.</p>
           </div>
           <div>
             <h3>Platforms used</h3>
             <p id="platform">The experiment uses Halo 1.3.1 and the public <a href="https://huggingface.co/openai/gpt-oss-20b/tree/6cee5e81ee83917806bbde320786a8fb61efebee">openai/gpt-oss-20b checkpoint</a> at revision <code>6cee5e81</code>.</p>
             <p id="compute"></p>
+            <p>Codex (GPT-6) wrote the generator and the separate field cases. Code produced the survey labels. We chose the adapter on 30 development pairs before scoring the test set. At a learning rate of 0.00015, the simple wording gave 17 correct pairs and varied wording gave 10. Reducing the rate to 0.00004 with the same varied wording gave 19.</p>
+            <p>See the <a href="https://huggingface.co/mat092011/halo-planet-hunter/tree/9139de40cb1a3df6f7c5c2ac7c930cac990801d3">adapter</a> and <a href="https://huggingface.co/datasets/mat092011/halo-planet-hunter/tree/92f25385f1f0babdd38fa001b81c8c7dcf70236b">data</a>. A second evaluation from a clean checkout with the downloaded adapter reproduced every prediction.</p>
             <h3>Reproduction</h3>
-            <p>From the project checkout inside the Halo image, train a LoRA adapter on the query, key, value and output projections. The second command evaluates the saved adapter.</p>
+            <p>From the root of the space branch inside the Halo image, run the following command to verify the adapter hashes and score both models. It took 55.47 and 39.31 seconds on two runs with cached weights.</p>
+            <pre><code>python -m competition.planet.reproduce</code></pre>
+            <p>To retrain the LoRA adapter on the query, key, value and output projections, use the commands below. The second command evaluates the new weights.</p>
             <pre><code>python -m competition.planet.train --out /tmp/planet
 python -m competition.planet.evaluate --adapter /tmp/planet/adapter --out /tmp/scores</code></pre>
           </div>

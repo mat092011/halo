@@ -19,15 +19,21 @@ We train the selector with Halo LoRA on a Modal H200.
 
 ## Result
 
-The evaluation is pending. The private Space shows the development rule.
+On the three matched survey draws, the base solved 8 of 180 pairs and the adapter solved 152.
+Unsupported estimates fell from 108 to 14 out of 317 missing quantities. On individually written
+cases the adapter solved 8 of 16 pairs, up from 0. It missed all 4 replacement pairs.
 
 ## How to reproduce
 
+Run on one H200 from the root of the space branch. The command checks the
+[adapter](https://huggingface.co/mat092011/halo-planet-hunter) files against their recorded hashes.
+
 ```bash
-# the one command from run.command in submission.yaml
+python -m competition.planet.reproduce
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+See the [writeup](https://huggingface.co/spaces/mat092011/halo-planet-hunter)
+and [measurement logs](planet/results/). The recorded time includes loading cached weights.
 
 ## What it builds on
 
