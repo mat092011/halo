@@ -151,6 +151,18 @@ quantities, compared with D's 46, but returned numbers for 5 of the 10 unsupport
 against D's 1. Both models failed all four conditional decisions. The large improvement on
 templated logs did not transfer to complete pairs in this small challenge.
 
+### Would reading twice prevent unsupported estimates?
+
+After those failures, we [registered a separate check](extension/PLAN.md) on 60 additional
+fictional pairs from two new authors, with all weights fixed. The base solved 2, D solved
+37 and Varied solved 56. Most unchanged groups had only one candidate, whereas the first
+20 pairs had two candidates in every group. The two sets measure different challenges.
+
+Requiring Varied to agree under reversal blocked its one unsupported estimate on the new
+set but withheld ten correct estimates. Seven losses came from replacement pairs with
+complete evidence. See [the full tradeoff](extension/README.md), including the original
+reading order, the two-order average and a separate control of 120 new survey pairs.
+
 ### Does order matter?
 
 Reversing the notes also reversed each menu while preserving the ID letters. Varied changed
