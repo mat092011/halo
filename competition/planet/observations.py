@@ -88,7 +88,7 @@ def _quantity(rng: Random, value: float, units: tuple, precision: tuple[float, f
     return [float(f"{value * scale:.5g}"), float(f"{value * scale * rng.uniform(*precision):.2g}"), unit]
 
 
-def _sample(rng: Random) -> dict:
+def sample_measurements(rng: Random) -> dict:
     # A shared scale correlates deeper eclipses with larger RV signals without fixing a mass-radius law.
     scale = rng.uniform(0.25, 3.2)
     mass = round(rng.uniform(0.8, 1.24), 3)
@@ -101,7 +101,7 @@ def _sample(rng: Random) -> dict:
     }
 
 
-def _claims(rng: Random, data: dict) -> dict:
+def sample_claims(rng: Random, data: dict) -> dict:
     claims = {}
     for key, estimate in solve(**data, claims={}).items():
         value = estimate["value"]
@@ -111,7 +111,7 @@ def _claims(rng: Random, data: dict) -> dict:
     return claims
 
 
-def _measurement(kind: str, data: list) -> str:
+def measurement(kind: str, data: list) -> str:
     if kind == "host":
         mass, dm, radius, dr = data
         return f"{mass}±{dm} Msun, {radius}±{dr} Rsun"
@@ -124,8 +124,8 @@ def _pair(rng: Random, survey: _Survey, pair_id: str, scenario: str, number: int
     number += rng.randrange(2)
     target = f"{prefix}-{number:05d}"
     neighbor = f"{prefix}-{number ^ 1:05d}"
-    primary, rival = _sample(rng), _sample(rng)
-    claims = _claims(rng, primary)
+    primary, rival = sample_measurements(rng), sample_measurements(rng)
+    claims = sample_claims(rng, primary)
     focus = rng.choice(("rv", "depth") if scenario == "limit" else KINDS)
     extras = rng.sample([k for k in KINDS if k != focus], rng.randrange(4))
     records = []
@@ -163,7 +163,7 @@ def _pair(rng: Random, survey: _Survey, pair_id: str, scenario: str, number: int
             star = neighbor if state == "foreign" else target
             label = "accepted" if state == "foreign" else state
             status = terms.get(label, accepted if label == "accepted" else getattr(survey, label))
-            text = layout.format(star=star, field=field, state=status, value=_measurement(kind, data))
+            text = layout.format(star=star, field=field, state=status, value=measurement(kind, data))
             notes[side].append({"id": letter, "kind": kind, "text": text, "data": data.copy()})
             if state == "accepted":
                 selected[side][kind].append(letter)
