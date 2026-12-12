@@ -89,6 +89,31 @@ contains all the synthetic training and evaluation inputs. Each compressed contr
 alternate training file. The exporter checks the selected file against its reconstruction.
 The study checked all six controls against their corresponding Halo inputs after decompression.
 
+## Draw fresh questions for review
+
+The optional [review tool](draw.py) produces fresh systems in the same held-out survey style.
+Choose an unused integer seed before generating anything. Use a positive multiple of 40 pairs.
+The tool rejects study seeds and stops on a split overlap. It never replaces a seed automatically.
+
+```bash
+python -m competition.planet.study.draw generate --seed "$SEED" --pairs 120 --out "$run/review"
+```
+
+Send only the `user` field of each shuffled `questions.jsonl` row to the model, one record per
+conversation. Store the corresponding prompt digest in `id` and the four returned IDs or dashes
+as a space-separated string in `reply`. Save one such JSON object per line in `responses.jsonl`.
+Keep `key.jsonl` separate until scoring. The calculator and model are unnecessary for scoring
+the evidence choices themselves.
+
+```bash
+python -m competition.planet.study.draw score \
+  --key "$run/review/key.jsonl" --responses "$run/review/responses.jsonl"
+```
+
+Missing or invalid responses count as errors. Unknown and duplicate prompt digests stop scoring.
+This tool supports independent review. The reported comparisons come from the prespecified
+test draws and use a shared constrained decoder.
+
 ## Other checks
 
 Set `MODEL` to a local copy of the
