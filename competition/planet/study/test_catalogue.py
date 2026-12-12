@@ -8,6 +8,7 @@ from itertools import batched
 import pytest
 
 from competition.planet.study.catalogue import FIELDS, REVIEWS, agreement, inputs, packets, read_archive
+from competition.planet.study.residuals import residuals
 
 pytestmark = pytest.mark.cpu
 
@@ -97,3 +98,14 @@ def test_exactly_one_hold_per_system():
         assert len(changes) == 1
         assert (changes[0]["id"] == admitted["answer"][focus]) == (a["scenario"] == "filing")
     assert frequencies == Counter({(review, i): 5 for review in REVIEWS for i in range(4)})
+
+
+def test_exploratory_bins_retain_every_planet_and_sign():
+    rows = [_example(f"S{i}") for i in range(4)]
+    for row, ratio in zip(rows, (1.0, 0.98, 1.1, 0.5), strict=True):
+        row["pl_masse"] = str(ratio)
+    summary = residuals(rows)
+    assert summary["counts"] == {"mass": [1, 1, 1, 1], "radius": [4, 0, 0, 0]}
+    results = summary["fractional_differences"]
+    assert [r["planet"] for r in results] == [r["pl_name"] for r in rows]
+    assert results[1]["mass"] > 0 and results[2]["mass"] < 0
