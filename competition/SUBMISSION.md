@@ -1,7 +1,6 @@
 # Planet Hunter
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+<!-- One page at most. Keep this file and submission.yaml in the same commit with matching measurements. -->
 
 ## Track
 
@@ -9,41 +8,55 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: openai/gpt-oss-20b
 - Best-use track: modal
 - Team lead: @mat092011
-- Planned public branch: space
+- Branch of the public fork for the final code: planet-v2
 
 ## What changed and why
 
-GPT-OSS selects the records that still count after a change in an observing log.
-A fixed calculator estimates a planet's mass and radius, then checks the reported values.
-We train the selector with Halo LoRA on a Modal H200.
+An observing note can replace a result recorded elsewhere. Halo trained a LoRA adapter
+to choose the measurements that still count. A fixed calculator estimates planet mass
+and radius and checks claims. We locked the model before generating the test survey.
 
 ## Result
 
-On the three matched survey draws, the base solved 8 of 180 pairs and the adapter solved 152.
-Unsupported estimates fell from 108 to 14 out of 317 missing quantities. On separate cases
-written by Codex the adapter solved 8 of 16 pairs, up from 0. It missed all 4 replacement pairs.
+One H200, BF16, training seed 8219, maximum length 768, evaluation batch 8.
+A pair needs four correct choices on both versions. The main score uses one reading order.
+
+| Pairs solved | Base | Earlier D | Varied |
+| --- | ---: | ---: | ---: |
+| Survey of 360 | 2 | 117 | 306 |
+| Decisions in another note, of 180 | 0 | 12 | 153 |
+| Separate field set of 20 | 0 | 7 | 7 |
+| Later [order study](planet/study/extension/README.md) of 60 | 2 | 37 | 56 |
+
+Seeds 18731, 25609 and 34963 gave 1, 0 and 1 of 120 pairs on the base and 99, 106 and 101
+on Varied. Repeating training with seed 14557 gave 289 of 360. Unsupported estimates
+fell from 192 to 29 of 682. ARC labels rose from 250 to 262 of 299, with 10 losses.
 
 ## How to reproduce
 
-Run on one H200 from the root of the space branch. The command checks the
-[adapter](https://huggingface.co/mat092011/halo-planet-hunter) files against their recorded hashes.
-
 ```bash
-python -m competition.planet.reproduce
+python -m competition.planet.study.reproduce
 ```
 
-See the [writeup](https://huggingface.co/spaces/mat092011/halo-planet-hunter)
-and [measurement logs](planet/results/). The recorded time includes loading cached weights.
+The slowest cached run took 3.4875 minutes on one H200. See the [run guide](planet/study/RUN.md),
+[measurements](planet/study/results/) and [writeup](https://huggingface.co/spaces/mat092011/planet-hunter-evidence).
 
 ## What it builds on
 
-The [experiment notes](planet/README.md) link the OpenAI checkpoint, NASA Exoplanet Archive equations,
-IAU constants and NIST uncertainty guidance. The recipe uses Halo's GPT-OSS chat template.
+[GPT-OSS](https://huggingface.co/openai/gpt-oss-20b/tree/6cee5e81ee83917806bbde320786a8fb61efebee),
+[Halo](https://github.com/whitecircle/halo/tree/f46dfdbb0bd1217101ed308fd449485d0602d01e),
+[archive equations](https://exoplanetarchive.ipac.caltech.edu/docs/poet_calculations.html),
+[IAU](https://doi.org/10.3847/0004-6256/152/2/41), [NIST](https://physics.nist.gov/cuu/Uncertainty/combination.html),
+[ARC](https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453)
+and the [archive table and papers](planet/study/ARCHIVE.md).
 
 ## Limits
 
-The synthetic catalogue supplies typed measurements. We assume circular edge-on orbits,
-small planets, uniform stellar disks and independent errors. We have no results on real surveys.
+The survey uses fictional logs with typed measurements. On separately written cases Varied
+made 5 unsupported estimates of 10 against 1 for D. The catalogue exercise used invented
+reviews. The later study had only one candidate in 96 of 180 unchanged groups.
+Requiring agreement across orders prevented one unsupported estimate but lost ten
+correct ones. We have no model scores on real observing notes.
 
 ## Acknowledgment
 

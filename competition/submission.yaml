@@ -31,10 +31,10 @@ track: "ft-gpt-oss"
 partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Planet Hunter checks which observations support an exoplanet's mass and radius"
+title: "Planet Hunter follows revised observations when exoplanet records disagree"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "A Halo LoRA adapter selects admissible catalogue records in paired observing notes. A fixed calculator turns those choices into planet estimates, uncertainties and consistency flags."
+description: "Halo LoRA teaches GPT-OSS to choose evidence or abstain across linked observing notes. One fixed calculator estimates planet mass and radius and checks claims from the selected records."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -55,11 +55,11 @@ base_commit: "f46dfdbb0bd1217101ed308fd449485d0602d01e"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python -m competition.planet.reproduce"
-  config: "competition/planet/recipe.yaml"
+  command: "python -m competition.planet.study.reproduce"
+  config: "competition/planet/study/recipe.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"
-  minutes: 0.9245
+  minutes: 3.4875
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,29 +69,125 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "Fraction of survey pairs with all eight evidence choices correct"
+  metric: "Fraction of survey pairs with all eight evidence choices correct in the original order"
   unit: "fraction"
-  baseline: 0.044444444444444446
-  value: 0.8444444444444444
+  baseline: 0.005555555555555556
+  value: 0.85
   repeats: 3
-  seed: 7613
-  conditions: "Training seed 7613. Matched draws of 60 pairs each at seeds 1907, 2273 and 3121. One H200, BF16, batch 8, four greedy tokens with the same menus and chat template. Times with cached weights were 55.470 and 39.307 seconds. The longer time sets run.minutes."
+  seed: 8219
+  conditions: "Training seed 8219, batch 16 and maximum length 768. Separate training repeat at seed 14557. Three matched draws of 120 synthetic pairs from seeds 18731, 25609 and 34963. One H200, BF16, batch 8, four greedy tokens with identical menus and final-answer template. Offline runs on cached snapshots took 209.248, 195.767, 196.594, 199.171, 196.669, 197.642 seconds in base, branch, branch, base, base, branch order. The slowest sets run.minutes rounded up."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
-    - {label: "Survey pair accuracy, 1907", baseline: 0.05, value: 0.8333333333333334}
-    - {label: "Survey pair accuracy, 2273", baseline: 0.05, value: 0.9}
-    - {label: "Survey pair accuracy, 3121", baseline: 0.03333333333333333, value: 0.8}
-    - {label: "Survey records with both flags correct", baseline: 0.3388888888888889, value: 0.925}
-    - {label: "Unsupported estimates among unknowns, lower is better", baseline: 0.34069400630914826, value: 0.04416403785488959}
-    - {label: "Exact estimates among measurable quantities", baseline: 0.3598014888337469, value: 0.9528535980148883}
-    - {label: "Individually written pairs", baseline: 0, value: 0.5}
-    - {label: "Development pairs, original wording", baseline: 0.13333333333333333, value: 0.5666666666666667}
-    - {label: "Development pairs, varied wording", baseline: 0.13333333333333333, value: 0.3333333333333333}
-    - {label: "Development pairs, varied wording with lower learning rate", baseline: 0.13333333333333333, value: 0.6333333333333333}
-    - {label: "Unrelated short questions, exact answers", baseline: 0.91, value: 0.94}
+    - {label: "Survey pairs, seed 18731", baseline: 0.008333333333333333, value: 0.825}
+    - {label: "Survey pairs, seed 25609", baseline: 0, value: 0.8833333333333333}
+    - {label: "Survey pairs, seed 34963", baseline: 0.008333333333333333, value: 0.8416666666666667}
+    - {label: "Survey pairs, Earlier D", baseline: 0.005555555555555556, value: 0.325}
+    - {label: "Survey pairs, Training repeat", baseline: 0.005555555555555556, value: 0.8027777777777778}
+    - {label: "Survey pairs, Keyword rule", baseline: 0.005555555555555556, value: 0.03611111111111111}
+    - {label: "Records with all four correct", baseline: 0.04861111111111111, value: 0.8763888888888889}
+    - {label: "Individual choices correct", baseline: 0.43506944444444445, value: 0.9659722222222222}
+    - {label: "Records with both claim flags correct", baseline: 0.275, value: 0.9055555555555556}
+    - {label: "Decision in the same note", baseline: 0.011111111111111112, value: 0.85}
+    - {label: "Decision in another note", baseline: 0, value: 0.85}
+    - {label: "Survey pairs, withdrawal", baseline: 0, value: 0.6944444444444444}
+    - {label: "Survey pairs, conflict", baseline: 0, value: 0.8888888888888888}
+    - {label: "Survey pairs, scope", baseline: 0, value: 0.9166666666666666}
+    - {label: "Survey pairs, revision", baseline: 0, value: 0.8055555555555556}
+    - {label: "Survey pairs, limit", baseline: 0.05555555555555555, value: 0.9444444444444444}
+    - {label: "Survey pairs, replace_id", baseline: 0, value: 0.8055555555555556}
+    - {label: "Survey pairs, replace_source", baseline: 0, value: 0.8888888888888888}
+    - {label: "Survey pairs, tie", baseline: 0, value: 0.8333333333333334}
+    - {label: "Survey pairs, clearance", baseline: 0, value: 0.9722222222222222}
+    - {label: "Survey pairs, assignment", baseline: 0, value: 0.75}
+    - {label: "Pairs in reverse order", baseline: 0.002777777777777778, value: 0.8444444444444444}
+    - {label: "Pairs correct in both orders", baseline: 0, value: 0.7777777777777778}
+    - {label: "Records changed by reversal, lower is better", baseline: 0.8291666666666667, value: 0.1625}
+    - {label: "Unsupported estimates among unknowns, lower is better", baseline: 0.28152492668621704, value: 0.04252199413489736}
+    - {label: "Exact recoveries among supported quantities", baseline: 0.19788918205804748, value: 0.9340369393139841}
+    - {label: "Unsupported mass among missing values, lower is better", baseline: 0.2035623409669211, value: 0.04580152671755725}
+    - {label: "Recovered mass among supported values", baseline: 0.1529051987767584, value: 0.9174311926605505}
+    - {label: "Missed inconsistent mass claims, lower is better", baseline: 0.76875, value: 0.05625}
+    - {label: "False mass alarms among other claims, lower is better", baseline: 0.11071428571428571, value: 0.019642857142857142}
+    - {label: "Unsupported radius among missing values, lower is better", baseline: 0.3875432525951557, value: 0.03806228373702422}
+    - {label: "Recovered radius among supported values", baseline: 0.23201856148491878, value: 0.9466357308584686}
+    - {label: "Missed inconsistent radius claims, lower is better", baseline: 0.658008658008658, value: 0.0735930735930736}
+    - {label: "False radius alarms among other claims, lower is better", baseline: 0.2085889570552147, value: 0.014314928425357873}
+    - {label: "Two-order decoding, correct pairs", baseline: 0.011111111111111112, value: 0.9027777777777778}
+    - {label: "Two-order decoding, unsupported estimates, lower is better", baseline: 0.12609970674486803, value: 0.020527859237536656}
+    - {label: "Two-order decoding, exact recoveries", baseline: 0.1345646437994723, value: 0.9591029023746702}
+    - {label: "Fictional archive reviews, correct pairs", baseline: 0, value: 0.9875}
+    - {label: "Fictional archive reviews, unsupported estimates, lower is better", baseline: 0.3, value: 0}
+    - {label: "Fictional archive reviews, exact recoveries", baseline: 0.31363636363636366, value: 0.990909090909091}
+    - {label: "Separately written challenge, correct pairs", baseline: 0, value: 0.35}
+    - {label: "Separately written challenge, unsupported estimates, lower is better", baseline: 0.3, value: 0.5}
+    - {label: "Separately written challenge, exact recoveries", baseline: 0.2857142857142857, value: 0.7428571428571429}
+    - {label: "Separately written pairs, conditional", baseline: 0, value: 0}
+    - {label: "Separately written pairs, conflict", baseline: 0, value: 0.5}
+    - {label: "Separately written pairs, replacement", baseline: 0, value: 0.75}
+    - {label: "Separately written pairs, ambiguity", baseline: 0, value: 0}
+    - {label: "Separately written pairs, source_mapping", baseline: 0, value: 0.5}
+    - {label: "Survey pairs with unrestricted generation", baseline: 0, value: 0.8583333333333333}
+    - {label: "Survey records with unrestricted generation", baseline: 0.020833333333333332, value: 0.8916666666666667}
+    - {label: "Short unrelated questions", baseline: 0.91, value: 0.98}
+    - {label: "ARC-Challenge validation labels", baseline: 0.8361204013377926, value: 0.8762541806020067}
+    - {label: "ARC-Challenge validation labels or exact option lines", baseline: 0.8361204013377926, value: 0.8762541806020067}
+    - {label: "Development, Earlier D, correct pairs", baseline: 0.01875, value: 0.46875}
+    - {label: "Development, Earlier D, pairs correct in both orders", baseline: 0, value: 0.3625}
+    - {label: "Development, Single, correct pairs", baseline: 0.01875, value: 0.80625}
+    - {label: "Development, Single, pairs correct in both orders", baseline: 0, value: 0.675}
+    - {label: "Development, Paired, correct pairs", baseline: 0.01875, value: 0.85}
+    - {label: "Development, Paired, pairs correct in both orders", baseline: 0, value: 0.75625}
+    - {label: "Development, Double, correct pairs", baseline: 0.01875, value: 0.9}
+    - {label: "Development, Double, pairs correct in both orders", baseline: 0, value: 0.79375}
+    - {label: "Development, Mirror, correct pairs", baseline: 0.01875, value: 0.9375}
+    - {label: "Development, Mirror, pairs correct in both orders", baseline: 0, value: 0.9}
+    - {label: "Development, Expanded, correct pairs", baseline: 0.01875, value: 0.9625}
+    - {label: "Development, Expanded, pairs correct in both orders", baseline: 0, value: 0.90625}
+    - {label: "Development, Varied, correct pairs", baseline: 0.01875, value: 0.975}
+    - {label: "Development, Varied, pairs correct in both orders", baseline: 0, value: 0.9625}
+    - {label: "Authored follow-up, original order, complete pairs", baseline: 0.03333333333333333, value: 0.9333333333333333}
+    - {label: "Authored follow-up, original order, unsupported among missing, lower is better", baseline: 0.26, value: 0.02}
+    - {label: "Authored follow-up, original order, recovered among available", baseline: 0.25263157894736843, value: 0.9842105263157894}
+    - {label: "Authored follow-up, original order, equal cost per quantity, lower is better", baseline: 0.6458333333333334, value: 0.016666666666666666}
+    - {label: "Authored follow-up, agreement, complete pairs", baseline: 0, value: 0.8666666666666667}
+    - {label: "Authored follow-up, agreement, unsupported among missing, lower is better", baseline: 0, value: 0}
+    - {label: "Authored follow-up, agreement, recovered among available", baseline: 0.021052631578947368, value: 0.9315789473684211}
+    - {label: "Authored follow-up, agreement, equal cost per quantity, lower is better", baseline: 0.775, value: 0.05416666666666667}
+    - {label: "Authored follow-up, average, complete pairs", baseline: 0.08333333333333333, value: 0.8833333333333333}
+    - {label: "Authored follow-up, average, unsupported among missing, lower is better", baseline: 0.2, value: 0.02}
+    - {label: "Authored follow-up, average, recovered among available", baseline: 0.2736842105263158, value: 0.9578947368421052}
+    - {label: "Authored follow-up, average, equal cost per quantity, lower is better", baseline: 0.6166666666666667, value: 0.0375}
+    - {label: "Authored follow-up, reversed, complete pairs", baseline: 0.016666666666666666, value: 0.8166666666666667}
+    - {label: "Authored follow-up, reversed, unsupported among missing, lower is better", baseline: 0.36, value: 0.06}
+    - {label: "Authored follow-up, reversed, recovered among available", baseline: 0.14736842105263157, value: 0.9315789473684211}
+    - {label: "Authored follow-up, reversed, equal cost per quantity, lower is better", baseline: 0.75, value: 0.06666666666666667}
+    - {label: "Authored follow-up, Varied original vs agreement, complete pairs", baseline: 0.9333333333333333, value: 0.8666666666666667}
+    - {label: "Authored follow-up, Varied original vs agreement, unsupported among missing, lower is better", baseline: 0.02, value: 0}
+    - {label: "Authored follow-up, Varied original vs agreement, recovered among available", baseline: 0.9842105263157894, value: 0.9315789473684211}
+    - {label: "Authored follow-up, Varied original vs agreement, equal cost per quantity, lower is better", baseline: 0.016666666666666666, value: 0.05416666666666667}
+    - {label: "Order control, original order, complete pairs", baseline: 0, value: 0.9083333333333333}
+    - {label: "Order control, original order, unsupported among missing, lower is better", baseline: 0.23853211009174313, value: 0.01834862385321101}
+    - {label: "Order control, original order, recovered among available", baseline: 0.15648854961832062, value: 0.950381679389313}
+    - {label: "Order control, original order, equal cost per quantity, lower is better", baseline: 0.56875, value: 0.035416666666666666}
+    - {label: "Order control, agreement, complete pairs", baseline: 0, value: 0.8666666666666667}
+    - {label: "Order control, agreement, unsupported among missing, lower is better", baseline: 0.009174311926605505, value: 0.013761467889908258}
+    - {label: "Order control, agreement, recovered among available", baseline: 0.026717557251908396, value: 0.9122137404580153}
+    - {label: "Order control, agreement, equal cost per quantity, lower is better", baseline: 0.5354166666666667, value: 0.05416666666666667}
+    - {label: "Order control, average, complete pairs", baseline: 0, value: 0.9166666666666666}
+    - {label: "Order control, average, unsupported among missing, lower is better", baseline: 0.10091743119266056, value: 0.013761467889908258}
+    - {label: "Order control, average, recovered among available", baseline: 0.15267175572519084, value: 0.9580152671755725}
+    - {label: "Order control, average, equal cost per quantity, lower is better", baseline: 0.5083333333333333, value: 0.029166666666666667}
+    - {label: "Order control, reversed, complete pairs", baseline: 0.016666666666666666, value: 0.9}
+    - {label: "Order control, reversed, unsupported among missing, lower is better", baseline: 0.3073394495412844, value: 0.027522935779816515}
+    - {label: "Order control, reversed, recovered among available", baseline: 0.22900763358778625, value: 0.9541984732824428}
+    - {label: "Order control, reversed, equal cost per quantity, lower is better", baseline: 0.5604166666666667, value: 0.0375}
+    - {label: "Order control, Varied original vs agreement, complete pairs", baseline: 0.9083333333333333, value: 0.8666666666666667}
+    - {label: "Order control, Varied original vs agreement, unsupported among missing, lower is better", baseline: 0.01834862385321101, value: 0.013761467889908258}
+    - {label: "Order control, Varied original vs agreement, recovered among available", baseline: 0.950381679389313, value: 0.9122137404580153}
+    - {label: "Order control, Varied original vs agreement, equal cost per quantity, lower is better", baseline: 0.035416666666666666, value: 0.05416666666666667}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -114,15 +210,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "https://huggingface.co/mat092011/halo-planet-hunter"
+  checkpoint: "https://huggingface.co/mat092011/planet-hunter-evidence"
                         # make it public for your final submission.
-  recipe: "competition/planet/recipe.yaml"
-  command: "python -m competition.planet.train --out /tmp/planet"
-  dataset: "https://huggingface.co/datasets/mat092011/halo-planet-hunter"
-  dataset_code: "competition/planet/dataset.py"
-  generated_with: ["Codex: GPT-6 (field cases only)"]
-  eval_command: "python -m competition.planet.reproduce"
-  eval_data: "https://huggingface.co/datasets/mat092011/halo-planet-hunter/tree/main"
+  recipe: "competition/planet/study/recipe.yaml"
+  command: "python -m competition.planet.study.train --out /tmp/planet --candidate varied --seed 8219"
+  dataset: "https://huggingface.co/datasets/mat092011/planet-hunter-evidence"
+  dataset_code: "competition/planet/study/export.py"
+  generated_with: ["Codex: GPT-6 (generator code, separately written field and order notes)"]
+  eval_command: "python -m competition.planet.study.reproduce"
+  eval_data: "https://huggingface.co/datasets/mat092011/planet-hunter-evidence/tree/08452927d7112e8b2d22bceda5c751c90c4dfea6"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -132,8 +228,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal CPU containers generated the data and checked the calculator. One Modal H200 at a time ran four training attempts, three development comparisons, the held-out evaluation, a replay, two packaging checks and a diagnostic on unrelated questions."
-  url: "https://huggingface.co/spaces/mat092011/halo-planet-hunter"
+  used: "Modal CPU jobs prepared the data, checked split boundaries and tested the calculator. Modal ran each training and evaluation job on one H200 to keep the hardware fixed. The six candidates and one training repeat used 1,994 trainer seconds in total. This excludes the four earlier attempts, evaluation, setup and package checks. The H200 runs scored 160 development pairs, 360 test pairs, 20 field pairs and 80 simulated catalogue reviews. The follow-up ran the fixed selectors on 60 additional authored pairs and a separate control of 120 survey pairs."
+  url: "https://huggingface.co/spaces/mat092011/planet-hunter-evidence"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -167,21 +263,44 @@ builds_on:
 - "NASA Exoplanet Archive equations https://exoplanetarchive.ipac.caltech.edu/docs/poet_calculations.html"
 - "IAU nominal radii and mass parameters https://doi.org/10.3847/0004-6256/152/2/41"
 - "NIST propagation of uncertainty https://physics.nist.gov/cuu/Uncertainty/combination.html"
-writeup: "https://huggingface.co/spaces/mat092011/halo-planet-hunter"
+- "NASA Exoplanet Archive Planetary Systems table https://doi.org/10.26133/NEA12"
+- "Christiansen et al. (2025) https://doi.org/10.3847/PSJ/ade3c2"
+- "Cochran et al. (2011) https://arxiv.org/abs/1110.0820"
+- "Di Maio et al. (2026) https://arxiv.org/abs/2604.11728"
+- "AllenAI ARC-Challenge validation under CC BY-SA 4.0 https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453"
+writeup: "https://huggingface.co/spaces/mat092011/planet-hunter-evidence"
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/planet/results/"]
+artifacts: ["competition/planet/study/results/","competition/planet/results/","competition/planet/study/extension/results/"]
 agents: [{name: "Codex", model: "GPT-6"}]
 notes: >-
-  The evaluator checks both adapter files at revision 9139de40cb1a3df6f7c5c2ac7c930cac990801d3.
-  For the base checkout add the submitted evaluator as shown in competition/planet/README.md.
-  Python generated the training examples and surveys. Codex wrote the separate field cases.
-  Data revision 92f25385f1f0babdd38fa001b81c8c7dcf70236b. Survey pairs solved increased
-  from 8 to 152 of 180. Unsupported estimates fell from 108 to 14 of 317. The field set
-  went from 0 to 8 of 16 pairs. The adapter missed all 4 replacement pairs.
-limitations: "Fictional logs with typed measurements. The estimator assumes circular edge-on orbits, small planets, uniform stellar disks and independent errors. No raw-data fitting or real surveys."
+  Evidence for planet-v2. Models at 9315b7a5b0e3ca31d5be738cb9d1efc4b8e548be.
+  Dataset revision 08452927d7112e8b2d22bceda5c751c90c4dfea6. The base checkout loads
+  the fixed evaluator outside the checkout via PYTHONPATH as shown in competition/planet/study/RUN.md.
+  Python generated the training logs and survey. Codex wrote the separate field cases.
+  Of 360 pairs the base solved 2, the earlier adapter D solved 117, Varied solved 306
+  and the training repeat solved 289. The three draws gave 1, 0, 1 for the base and
+  99, 106, 101 for Varied. The 180 decisions in other notes gave 0, 12 and 153
+  for the base, D and Varied. Unsupported estimates dropped from 192 to 29 of 682.
+  The two-order method solved 325 pairs at twice the input cost. It is a secondary result.
+  The separate field challenge gave 0, 7 and 7 of 20 pairs. Varied made 5 unsupported
+  estimates there against 1 for D, out of 10 quantities. ARC labels went from 250 to 262
+  of 299, with 22 gains and 10 losses. Exact option lines changed no score.
+  The separate catalogue calculation used all 80 matching planets. The model exercise
+  on their measurements used invented review decisions. The papers and row digests
+  appear in competition/planet/study/results/sources.json.
+  The order check uses the separate dataset revision e274dd4eeb922a1f2ba9ed4b13fc13de4f7f454e.
+  Acceptance recorded by @mat092011 on 2026-12-12.
+  On 60 additional authored pairs, the base solved 2, D solved 37 and Varied solved 56.
+  Only 1 of 50 unsupported quantities received a number. Varied recovered 187 of 190
+  supported quantities. Agreement across orders solved 52 pairs and prevented the one
+  unsupported estimate but lost 10 correct estimates. A single candidate appeared
+  in 96 of 180 unchanged groups. This separate task cannot replace the earlier field cases.
+  In the fresh generator control at seed 583079 the same agreement test cost 10 correct
+  estimates for 1 prevented error. These two sets were kept separate.
+limitations: "Synthetic logs with typed measurements. No gain in complete pairs over D on 20 separately written cases. Simplified circular orbits, uniform stellar disks and independent errors. No raw-data fitting or independent validation on actual observing logs."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

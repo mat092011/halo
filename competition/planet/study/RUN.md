@@ -166,6 +166,27 @@ cp competition/planet/study/cards/space.md "$run/site/README.md"
 Open `index.html` in the output directory. The page replays saved answers and recalculates
 from precomputed combinations of measurements. It runs without a server or model credentials.
 
+## Add the separate study of reading order
+
+The [registered follow-up](extension/PLAN.md) uses additional fictional notes from the
+[second data snapshot](https://huggingface.co/datasets/mat092011/planet-hunter-evidence/tree/e274dd4eeb922a1f2ba9ed4b13fc13de4f7f454e/order).
+The following commands check the file hashes and rendered prompts before rescoring the
+logged decisions. The replay and site build can both run on CPU. Use the same shell and
+the six original Space files prepared in the previous step.
+
+```bash
+saved=competition/planet/study/extension/results
+python -m competition.planet.study.extension.evaluate --replay "$saved"
+python -m competition.planet.study.extension.space --site "$run/site" \
+  --results "$saved" --out "$run/complete"
+```
+
+Open `index.html` in the new directory to reach both studies. Use
+`python -m competition.planet.study.extension.evaluate --out "$run/new-order"` on one
+H200 to regenerate the follow-up from the four selectors. Replace `"$saved"` with
+`"$run/new-order"` to rescore that run. The Space builder requires the original
+prediction digest so that the printed examples and measured counts stay accurate.
+
 ## Tests
 
 ```bash
