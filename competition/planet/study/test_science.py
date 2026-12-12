@@ -4,10 +4,10 @@ from itertools import batched
 
 import pytest
 
-from competition.planet.evidence import choices, question
+from competition.planet.evidence import choices, question, reverse_log
 from competition.planet.scoring import paired_interval, record
 from competition.planet.study.evaluate import visible
-from competition.planet.study.logbook import CANDIDATES, log_pairs, reverse_log, training_size
+from competition.planet.study.logbook import CANDIDATES, log_pairs, training_size
 from competition.planet.study.science import robustness, science_counts, select, study_summary
 
 pytestmark = pytest.mark.cpu

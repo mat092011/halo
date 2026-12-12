@@ -14,7 +14,7 @@ from competition.planet.scoring import PAIRS, SEEDS
 from competition.planet.train import TRAIN_PAIRS, TRAIN_SEED, prepare
 
 
-def _write_cases(folder, split, rows):
+def write_cases(folder, split, rows):
     with (folder / f"{split}.jsonl").open("x", encoding="utf-8") as file:
         for row in rows:
             case = {
@@ -38,9 +38,9 @@ def export(out: Path, train_file: Path):
     if train_file.read_bytes() != (reference / "train.jsonl").read_bytes():
         raise ValueError(f"Training file differs from the reference at seed {TRAIN_SEED}")
     shutil.copyfile(train_file, out / "train.jsonl")
-    _write_cases(out, "dev", build_pairs("dev", 30, 123))
-    _write_cases(out, "test", [row for seed in SEEDS for row in build_pairs("test", PAIRS, seed)])
-    _write_cases(out, "field", field_pairs())
+    write_cases(out, "dev", build_pairs("dev", 30, 123))
+    write_cases(out, "test", [row for seed in SEEDS for row in build_pairs("test", PAIRS, seed)])
+    write_cases(out, "field", field_pairs())
     hashes = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}" for path in sorted(out.glob("*.jsonl"))]
     text = "\n".join(hashes) + "\n"
     (out / "SHA256SUMS").write_text(text)

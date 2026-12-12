@@ -18,6 +18,11 @@ def choices(row: dict) -> list[list[str]]:
     return [[note["id"] for note in row["notes"] if note["kind"] == k] + ["-"] for k in KINDS]
 
 
+def reverse_log(row: dict) -> dict:
+    """Reverse both the note order and the menu derived from that order. Keep the IDs fixed."""
+    return dict(row, notes=row["notes"][::-1])
+
+
 def question(row: dict) -> str:
     """Expose note text and the candidate letters, never the numerical claims or the answer."""
     records = "\n".join(f"{n['id']}. {n['text']}" for n in row["notes"])

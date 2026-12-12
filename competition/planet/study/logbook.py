@@ -4,6 +4,7 @@ from random import Random
 from string import ascii_uppercase
 from typing import NamedTuple
 
+from competition.planet.evidence import reverse_log
 from competition.planet.observations import KINDS, measurement, sample_claims, sample_measurements
 from competition.planet.study.language import DEV, TEST, TRAIN, VARIED, Language
 
@@ -193,11 +194,6 @@ def log_pairs(split: str, seed: int, count: int, *, vary_after: int | None = Non
         wording = VARIED if vary_after is not None and index >= vary_after else language
         pairs.extend(_pair(f"log-{split}-{seed}-{index}", wording, number, kind, scenario))
     return pairs
-
-
-def reverse_log(row: dict) -> dict:
-    """Reverse both the note order and the menu derived from that order. Keep the IDs fixed."""
-    return dict(row, notes=row["notes"][::-1])
 
 
 def training_size(candidate: str) -> int:

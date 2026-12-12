@@ -7,7 +7,7 @@ import torch
 import yaml
 from transformers import AutoModelForCausalLM, AutoTokenizer, LogitsProcessor
 
-from competition.planet.evidence import choices, question
+from competition.planet.evidence import choices, question, reverse_log
 from competition.planet.train import RECIPE
 from halo.model_loading.checkpoint_coverage import from_pretrained_verified
 from halo.model_loading.finalization import finalize_loaded_model
@@ -61,11 +61,24 @@ class EvidenceMenu(LogitsProcessor):
         return torch.full_like(scores, -torch.inf).scatter_(1, allowed, scores.gather(1, allowed))
 
 
+class OrderAverage(LogitsProcessor):
+    """Use one mean logit per ID for two orderings with the same generated prefix."""
+
+    def __call__(self, input_ids, scores):
+        if len(scores) % 2:
+            raise ValueError("Both orders require equal batch sizes")
+        original, reverse = scores.chunk(2)
+        mean = ((original.float() + reverse.float()) * 0.5).to(scores.dtype)
+        return torch.cat((mean, mean))
+
+
 @torch.inference_mode()
-def predict(model, tokenizer, rows, batch_size: int) -> list[list[str]]:
+def predict(model, tokenizer, rows, batch_size: int, *, both_orders: bool = False) -> list[list[str]]:
     """Answer each record on its own. Batching uses left padding and an explicit attention mask."""
     answers = []
     for group in batched(rows, batch_size):
+        if both_orders:
+            group += tuple(reverse_log(row) for row in group)
         prompts = [
             tokenizer.apply_chat_template(
                 [{"role": "user", "content": question(row)}], tokenize=False, add_generation_prompt=True
@@ -82,9 +95,15 @@ def predict(model, tokenizer, rows, batch_size: int) -> list[list[str]]:
             num_beams=1,
             use_cache=True,
             pad_token_id=tokenizer.pad_token_id,
-            logits_processor=[menu],
+            logits_processor=[OrderAverage(), menu] if both_orders else [menu],
         )
-        for text, row in zip(tokenizer.batch_decode(output[:, length:]), group, strict=True):
+        generated = output[:, length:]
+        if both_orders:
+            generated, comparison = generated.chunk(2)
+            if not torch.equal(generated, comparison):
+                raise ValueError("The two views produced different prefixes")
+            group = group[: len(generated)]
+        for text, row in zip(tokenizer.batch_decode(generated), group, strict=True):
             ids = text.split()
             if len(ids) != 4 or any(letter not in options for letter, options in zip(ids, choices(row), strict=True)):
                 raise ValueError("Constrained decoding failed")

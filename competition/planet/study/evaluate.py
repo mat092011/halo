@@ -10,6 +10,7 @@ from pathlib import Path
 import torch
 from peft import PeftModel
 
+from competition.planet.evidence import reverse_log
 from competition.planet.inference import load_model, load_tokenizer, predict
 from competition.planet.reproduce import SHA256
 from competition.planet.scoring import metrics, record
@@ -20,7 +21,6 @@ from competition.planet.study.logbook import (
     TEST_PAIRS,
     TEST_SEEDS,
     log_pairs,
-    reverse_log,
     training_size,
 )
 from competition.planet.study.science import select, study_summary
@@ -66,7 +66,7 @@ def predictors(adapters: dict[str, Path]):
         yield name, model.eval()
 
 
-def _write_rows(path: Path, rows: list[dict]) -> str:
+def write_predictions(path: Path, rows: list[dict]) -> str:
     with path.open("x", encoding="utf-8") as file:
         for row in rows:
             file.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
@@ -113,7 +113,7 @@ def compare(split: str, adapters: dict[str, Path], out: Path, batch_size: int = 
         report[tag] = {"pairs": len(items) // 2, "scores": {name: metrics(current, name) for name in methods}}
         for name, records in ((tag, current), (f"{tag}-reverse", reverse)):
             filename = f"{name}.jsonl"
-            report["predictions"][filename] = _write_rows(out / filename, records)
+            report["predictions"][filename] = write_predictions(out / filename, records)
         start_row = end
     if split == "dev" and set(CANDIDATES) <= adapters.keys():
         report["training_rows"] = {name: training_size(name) for name in CANDIDATES}
