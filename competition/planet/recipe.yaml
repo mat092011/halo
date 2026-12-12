@@ -18,6 +18,7 @@ lora_target_modules:
 - v_proj
 - o_proj
 attn_implementation: eager
+reset_sinks: false
 packing: false
 max_length: 768
 dataset_num_proc: 2
@@ -31,10 +32,11 @@ num_train_epochs: 1
 seed: 7613
 bf16: true
 eval_strategy: "no"
-save_strategy: "no"
+save_strategy: epoch
+save_total_limit: 1
 save_only_model: true
 logging_steps: 5
 logging_first_step: true
 report_to: none
 dataloader_num_workers: 2
-output_dir: adapter
+output_dir: output

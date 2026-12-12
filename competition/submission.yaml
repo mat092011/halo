@@ -28,13 +28,13 @@ track: "ft-gpt-oss"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Planet Hunter checks which observations support an exoplanet's mass and radius"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "A Halo LoRA adapter selects admissible catalogue records in paired observing notes. A fixed calculator turns those choices into planet estimates, uncertainties and consistency flags."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -56,9 +56,9 @@ base_commit: "f46dfdbb0bd1217101ed308fd449485d0602d01e"
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
   command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  config: "competition/planet/recipe.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H200"
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -105,13 +105,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
+  recipe: "competition/planet/recipe.yaml"
   command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  dataset: "https://huggingface.co/datasets/mat092011/halo-planet-hunter"
+  dataset_code: "competition/planet/dataset.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
   eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_data: "https://huggingface.co/datasets/mat092011/halo-planet-hunter/tree/main"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -121,8 +121,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal CPU containers generated the logs and tested the calculator. One Modal H200 ran Halo SFT."
+  url: "https://huggingface.co/spaces/mat092011/halo-planet-hunter"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -150,7 +150,12 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on:
+- "OpenAI GPT-OSS 20B https://huggingface.co/openai/gpt-oss-20b/tree/6cee5e81ee83917806bbde320786a8fb61efebee"
+- "White Circle Halo 1.3.1 and its GPT-OSS chat template https://github.com/whitecircle/halo/tree/f46dfdbb0bd1217101ed308fd449485d0602d01e"
+- "NASA Exoplanet Archive equations https://exoplanetarchive.ipac.caltech.edu/docs/poet_calculations.html"
+- "IAU nominal radii and mass parameters https://doi.org/10.3847/0004-6256/152/2/41"
+- "NIST propagation of uncertainty https://physics.nist.gov/cuu/Uncertainty/combination.html"
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
@@ -159,7 +164,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Codex", model: "GPT-6"}]
 notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+limitations: "Fictional logs with typed measurements. The estimator assumes circular edge-on orbits, small planets, uniform stellar disks and independent errors. No raw-data fitting or real surveys."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

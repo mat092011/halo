@@ -23,7 +23,9 @@ def build(scores: Path, destination: Path, platform: str):
             pairs.append({"scenario": a["scenario"], "rows": [a, b]})
     if len(pairs) != summary["pairs"]:
         raise ValueError("Missing or duplicate results")
-    description = f"All pairs are available above. The survey uses {len(report['seeds'])} independent draws."
+    description = "All pairs are available above."
+    if len(report["seeds"]) > 1:
+        description += f" The survey uses {len(report['seeds'])} independent draws."
     if complete:
         interval = summary["paired"]["bootstrap_95"]
         description += (

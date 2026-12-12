@@ -38,7 +38,7 @@
     document.querySelectorAll("[data-model]").forEach(button => {
       if (!data.scores[button.dataset.model]) button.remove();
     });
-    get("result-copy").textContent = "The test covers " + data.total_pairs.toLocaleString("en") +
+    get("result-copy").textContent = "The survey covers " + data.total_pairs.toLocaleString("en") +
       " pairs. A record counts as correct when all four choices match the reference. " +
       "A pair requires two correct records. The flag score counts records where both claim checks match the reference.";
     get("conditions").textContent = data.summary || "";

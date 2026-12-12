@@ -7,18 +7,19 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-gpt-oss
 - Model: openai/gpt-oss-20b
-- Best-use tracks: none yet
+- Best-use track: modal
 - Team lead: @mat092011
 - Planned public branch: space
 
 ## What changed and why
 
-We will test whether a Halo LoRA adapter helps GPT-OSS pick the observations that constrain
-an exoplanet's mass and radius. A fixed calculator will check the reported values.
+GPT-OSS selects the records that still count after a change in an observing log.
+A fixed calculator estimates a planet's mass and radius, then checks the reported values.
+We train the selector with Halo LoRA on a Modal H200.
 
 ## Result
 
-No measurements yet.
+The evaluation is pending. The private Space shows the development rule.
 
 ## How to reproduce
 
@@ -30,11 +31,13 @@ No measurements yet.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+The [experiment notes](planet/README.md) link the OpenAI checkpoint, NASA Exoplanet Archive equations,
+IAU constants and NIST uncertainty guidance. The recipe uses Halo's GPT-OSS chat template.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The synthetic catalogue supplies typed measurements. We assume circular edge-on orbits,
+small planets, uniform stellar disks and independent errors. We have no results on real surveys.
 
 ## Acknowledgment
 

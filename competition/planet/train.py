@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -34,7 +35,7 @@ def prepare(folder: Path, pairs: int) -> Path:
             ]
             file.write(json.dumps({"messages": messages}, ensure_ascii=False) + "\n")
     config["dataset"] = [str(data)]
-    config["output_dir"] = str(folder / "adapter")
+    config["output_dir"] = str(folder / config["output_dir"])
     recipe = folder / "sft.yaml"
     recipe.write_text(yaml.safe_dump(config, sort_keys=False))
     sys.stdout.write(f"{len(rows)} rows, SHA256 {hashlib.sha256(data.read_bytes()).hexdigest()}\n")
@@ -51,8 +52,15 @@ def main():
     recipe = prepare(args.out, args.pairs)
     if not args.prepare_only:
         subprocess.run([sys.executable, "scripts/training/sft.py", str(recipe)], check=True)
-        if not (args.out / "adapter" / "adapter_model.safetensors").is_file():
-            raise FileNotFoundError("Halo did not write the PEFT adapter")
+        checkpoints = list((args.out / "output").glob("checkpoint-*/adapter_model.safetensors"))
+        if len(checkpoints) != 1:
+            raise RuntimeError(f"Expected one saved adapter, found {len(checkpoints)}")
+        checkpoint = checkpoints[0].parent
+        destination = args.out / "adapter"
+        destination.mkdir()
+        for name in ("adapter_model.safetensors", "adapter_config.json", "training_provenance.json"):
+            if name != "training_provenance.json" or (checkpoint / name).exists():
+                shutil.copyfile(checkpoint / name, destination / name)
 
 
 if __name__ == "__main__":
