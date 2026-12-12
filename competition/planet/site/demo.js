@@ -5,7 +5,7 @@
   if (!data?.pairs?.length) return;
 
   const get = id => document.getElementById(id);
-  const names = { base: "Base", tuned: "LoRA", rule: "Rule" };
+  const names = { base: "Base", legacy: "Earlier", tuned: "LoRA", repeat: "Repeat", rule: "Rule" };
   const selections = new Map();
   const features = ["stellar fit", "orbital period", "transit depth", "radial velocity"];
   const scenarios = {
@@ -14,6 +14,11 @@
     scope: "Target identity",
     revision: "Revised fit",
     limit: "Upper limit",
+    replace_id: "Replacement by ID",
+    replace_source: "Replacement by source",
+    tie: "Equal standing",
+    clearance: "Review decision",
+    assignment: "Source assignment",
   };
   const percent = value => (value * 100).toFixed(2) + "%";
   const number = value => Number(value.toPrecision(3)).toString();
@@ -28,6 +33,12 @@
   let index = Math.max(0, requested);
   let side = requested >= 0 && query.get("record") === "B" ? 1 : 0;
   let model = data.scores.tuned ? "tuned" : data.scores.base ? "base" : "rule";
+  if (["base", "legacy", "rule", "tuned", "repeat"].includes(query.get("model")) && data.scores[query.get("model")]) {
+    model = query.get("model");
+  }
+  const all = data.pairs.map((_, i) => i);
+  let visible = all;
+  if (data.study && ["reverse", "average"].includes(query.get("order"))) get("order").value = query.get("order");
 
   function renderScores() {
     if (data.scores.tuned) {
@@ -56,9 +67,20 @@
         base.unsupported + " estimates. The adapter gave " + tuned.unsupported + ". Of the " + tuned.informative +
         " measurable quantities, the models recovered " + base.recovered + " and " + tuned.recovered + " respectively.";
       get("field").hidden = false;
-      const score = data.transfer.by_scenario.replacement.tuned.pair;
-      get("field-result").textContent = "On field cases about replacing an observation, the adapter scored " + percent(score) + ".";
-      if (data.pairs.some(pair => pair.rows[0].pair === "field-Nacre-614")) {
+      if (data.study) {
+        const n = data.transfer.pairs;
+        const solved = key => Math.round(n * data.transfer.scores[key].pair);
+        const field = data.transfer.scores;
+        get("field-result").textContent = "A separate Codex session wrote " + n +
+          " field pairs outside the survey generator. The base solved " + solved("base") +
+          ", the earlier adapter " + solved("legacy") + " and the selected LoRA " + solved("tuned") + ". " +
+          "Among " + field.tuned.unknown + " quantities without support, the earlier adapter returned " +
+          field.legacy.unsupported + " estimate and LoRA returned " + field.tuned.unsupported + ".";
+      } else if (data.transfer.by_scenario.replacement) {
+        const score = data.transfer.by_scenario.replacement.tuned.pair;
+        get("field-result").textContent = "On field cases about replacing an observation, the adapter scored " + percent(score) + ".";
+      }
+      if (!data.study && data.pairs.some(pair => pair.rows[0].pair === "field-Nacre-614")) {
         const link = element("a", "Try Nacre-614");
         link.href = "?pair=field-Nacre-614#replay";
         get("field-result").append(" ", link, ". The last note tells you which stellar fit to discard.");
@@ -70,7 +92,11 @@
       const label = element("th", title);
       label.scope = "row";
       row.append(label);
-      for (const metric of ["pair", "exact", "flags"]) row.append(element("td", percent(data.scores[key][metric])));
+      for (const metric of ["pair", "exact", "flags"]) {
+        const value = data.scores[key][metric];
+        const n = data.total_pairs * (metric === "pair" ? 1 : 2);
+        row.append(element("td", data.study ? Math.round(value * n) + "/" + n : percent(value)));
+      }
       get("score-table").append(row);
     }
   }
@@ -195,6 +221,11 @@
     return card;
   }
 
+  function calculation(ids, options) {
+    const [h, p, d, k] = ids;
+    return {ids, result: {radius: options.radius[h+d], mass: options.mass[h+p+k]}};
+  }
+
   function manual(row, options) {
     if (!selections.has(row.id)) selections.set(row.id, ["-", "-", "-", "-"]);
     const ids = selections.get(row.id);
@@ -214,16 +245,31 @@
       label.append(select);
       slots.append(label);
     });
-    const [h, p, d, k] = ids;
-    return {ids, result: {radius: options.radius[h+d], mass: options.mass[h+p+k]}};
+    return calculation(ids, options);
+  }
+
+  function readOrder(pair) {
+    return data.study && !pair.field ? get("order").value : "filed";
+  }
+
+  function selected(row, order, modelKey) {
+    return order === "filed" ? row[modelKey].ids : row[order][modelKey];
   }
 
   function render() {
     const pair = data.pairs[index];
-    const row = pair.rows[side];
+    const order = readOrder(pair);
+    const repeat = document.querySelector('[data-model="repeat"]');
+    if (repeat) {
+      repeat.hidden = pair.field || order === "average";
+      if (repeat.hidden && model === "repeat") model = "tuned";
+    }
+    const original = pair.rows[side];
+    const row = order === "reverse" ? {...original, notes:[...original.notes].reverse()} : original;
     const other = pair.rows[1 - side];
     get("pick").hidden = model !== "manual";
-    const prediction = model === "manual" ? manual(row, pair.options) : row[model];
+    const prediction = model === "manual" ? manual(row, pair.options) :
+      order === "filed" ? row[model] : calculation(selected(row, order, model), pair.options);
     const changed = features.filter((_, i) => row.answer[i] !== other.answer[i]);
     const matched = row.answer.filter((id, i) => prediction.ids[i] === id).length;
     const verdict = matched + " of 4 choices correct";
@@ -232,6 +278,37 @@
     get("target").textContent = row.target;
     get("source").textContent = pair.field ? "01  /  Individually written cases" : "01  /  Synthetic survey";
     get("field").textContent = pair.field ? "Survey" : "Field cases";
+    if (data.study) {
+      get("subset-count").textContent = (visible.indexOf(index) + 1) + " of " + visible.length + " shown";
+      get("view").hidden = pair.field;
+      get("case-link").hidden = model === "manual";
+      get("case-link").href = "?" + new URLSearchParams({
+        pair:row.pair, record:side ? "B" : "A", model, order
+      }).toString() + "#replay";
+      if (!pair.field) {
+        const automatic = model !== "manual" && model !== "rule";
+        const varied = automatic && row.reverse[model].join("") !== row[model].ids.join("");
+        get("order-shift").textContent = !automatic ? "Order changes the display only." :
+          order === "average" ? "The model averages scores from both orders." :
+          varied ? "Order changes this prediction." : "The choices hold under reversal.";
+        get("order-shift").className = varied && order !== "average" ? "warning" : "";
+      }
+      const slot = row.answer.findIndex((key, i) => key !== other.answer[i]);
+      const affects = key => {
+        const a = row.truth.result[key], b = other.truth.result[key];
+        return a.value !== b.value || a.sigma !== b.sigma || a.flag !== b.flag;
+      };
+      const mass = affects("mass"), radius = affects("radius");
+      const influence = mass && radius ? "Mass and radius change" :
+        mass ? "Only mass changes" : radius ? "Only radius changes" : "Estimates unchanged";
+      const label = features[slot];
+      get("dependency").hidden = false;
+      get("dependency").replaceChildren(
+        element("span", label[0].toUpperCase() + label.slice(1) + " · " +
+          pair.rows[0].answer[slot] + " → " + pair.rows[1].answer[slot]),
+        element("span", influence)
+      );
+    }
     get("verdict").textContent = verdict;
     get("verdict").className = matched === 4 ? "good" : "bad";
     get("announcement").textContent = row.target + ", record " + (side ? "B" : "A") + ", " + (names[model] || "Your pick") + ". " + verdict;
@@ -248,23 +325,35 @@
       : "Both estimates require a stellar fit. Radius also requires depth, and mass requires period and radial velocity.");
   }
 
-  data.pairs.forEach((pair, i) => {
-    const name = scenarios[pair.scenario] || pair.scenario.replaceAll("_", " ");
-    get("cases").add(new Option((i + 1) + " · " + (pair.field ? "Field / " : "") + name + " · " + pair.rows[0].target, i));
-  });
+  function renderCases() {
+    get("cases").replaceChildren();
+    for (const i of visible) {
+      const pair = data.pairs[i];
+      const name = scenarios[pair.scenario] || pair.scenario.replaceAll("_", " ");
+      get("cases").add(new Option((i + 1) + " · " + (pair.field ? "Field / " : "") + name + " · " + pair.rows[0].target, i));
+    }
+  }
   const choose = next => {
-    index = (next + data.pairs.length) % data.pairs.length;
+    index = next;
     side = 0;
     render();
   };
-  get("prev").onclick = () => choose(index - 1);
-  get("next").onclick = () => choose(index + 1);
-  get("field").onclick = () => choose(data.pairs[index].field ? 0 : data.pairs.findIndex(p => p.field));
+  const step = delta => choose(visible[(visible.indexOf(index) + delta + visible.length) % visible.length]);
+  get("prev").onclick = () => step(-1);
+  get("next").onclick = () => step(1);
+  get("field").onclick = () => {
+    const target = data.pairs[index].field ? 0 : data.pairs.findIndex(p => p.field);
+    visible = all;
+    get("subset").value = "all";
+    renderCases();
+    choose(target);
+  };
+  get("order").onchange = render;
   get("cases").onchange = e => choose(Number(e.target.value));
   get("use-adapter").hidden = !data.scores.tuned;
   get("use-adapter").onclick = () => {
     const row = data.pairs[index].rows[side];
-    selections.set(row.id, [...row.tuned.ids]);
+    selections.set(row.id, [...selected(row, readOrder(data.pairs[index]), "tuned")]);
     render();
   };
   get("clear-picks").onclick = () => {
@@ -278,6 +367,15 @@
     button.onclick = () => { model = button.dataset.model; render(); };
   }
   renderScores();
+  renderCases();
+  if (data.study) {
+    window.renderStudy({data, names, scenarios, element, get, all, filter:indices => {
+      if (!indices.length) return;
+      visible = indices;
+      renderCases();
+      choose(visible[0]);
+    }});
+  }
   render();
   get("missing").hidden = true;
   for (const id of ["headline", "replay", "results"]) get(id).hidden = false;

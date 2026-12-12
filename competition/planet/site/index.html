@@ -7,6 +7,7 @@
   <title>Planet Hunter · White Circle Halo Competition</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="results.js"></script>
+  <script defer src="study.js"></script>
   <script defer src="demo.js"></script>
 </head>
 <body id="top">
@@ -86,7 +87,7 @@
         <div class="intro">
           <div class="eyebrow">GPT-OSS 20B &nbsp; / &nbsp; Post-training</div>
           <h1>Planet Hunter</h1>
-          <p>Withdraw a transit measurement and the planet can lose its radius estimate but keep its mass. Can a language model tell which evidence still counts?</p>
+          <p>One note changes. Can we still estimate the planet’s mass, its radius or both? See which observations GPT-OSS keeps and when it leaves a question open.</p>
           <div class="headline" id="headline" hidden>
             <span>Survey pairs correct</span>
             <a href="#results"><span id="before"></span><span class="arrow"> &rarr; </span><strong id="after"></strong></a>
@@ -113,6 +114,11 @@
             <button type="button" id="next" aria-label="Next pair">&rarr;</button>
           </div>
         </div>
+        <div class="browse" id="browse" hidden>
+          <label>Show <select id="subset" aria-label="Filter observation pairs"></select></label>
+          <span id="subset-count" role="status"></span>
+          <a id="case-link" href="#replay">Link to this view</a>
+        </div>
         <div class="board">
           <div class="controls">
             <div>
@@ -127,7 +133,9 @@
               <div class="switch" role="group" aria-label="Evidence selector">
                 <button type="button" data-model="rule">Rule</button>
                 <button type="button" data-model="base">Base</button>
+                <button type="button" data-model="legacy">Earlier</button>
                 <button type="button" data-model="tuned">LoRA</button>
+                <button type="button" data-model="repeat" title="Second training seed, available for single-order survey predictions">Repeat</button>
                 <button type="button" data-model="manual">Your pick</button>
               </div>
             </div>
@@ -136,6 +144,16 @@
           <div class="lab">
             <div class="log">
               <div class="subhead"><h4>Observing log</h4><span class="legend">Text that changes</span></div>
+              <div id="view" hidden>
+                <label>Reading order
+                  <select id="order">
+                    <option value="filed">As filed</option>
+                    <option value="reverse">Reversed</option>
+                    <option value="average">Both orders</option>
+                  </select>
+                </label>
+                <span id="order-shift"></span>
+              </div>
               <ol id="notes"></ol>
               <div id="pick" hidden>
                 <p class="small">Choose a note for each measurement, or leave it blank. Change one choice to see which estimates depend on it.</p>
@@ -154,12 +172,13 @@
             </div>
             <div class="estimates">
               <div class="subhead"><h4>Planet estimates</h4><span id="verdict"></span></div>
+              <div id="dependency" hidden></div>
               <div id="outputs"></div>
               <p class="small" id="explanation"></p>
             </div>
           </div>
         </div>
-        <p class="small footnote" id="footnote">Switch records to see how the same numbers can support different conclusions. Base and LoRA replay saved predictions from GPT-OSS before and after low-rank adaptation.</p>
+        <p class="small footnote" id="footnote">Switch between A and B to see how one decision changes the evidence. The model tabs replay saved predictions. Choose Your pick to try another combination with the same calculator.</p>
       </section>
 
       <section id="results" hidden>
@@ -172,13 +191,113 @@
             <p id="rule"></p>
             <p id="field-result"></p>
             <p id="recovery"></p>
-            <p>The rule knew the wording of the development survey and solved every pair there. A lookup table with the full vocabulary could also solve the generated test. The separate field cases ask whether the model follows references across notes.</p>
           </div>
-          <table class="scores">
-            <caption class="sr">Evaluation accuracy by selector</caption>
-            <thead><tr><th scope="col">Selector</th><th scope="col">Pairs</th><th scope="col">Records</th><th scope="col">Flags</th></tr></thead>
-            <tbody id="score-table"></tbody>
-          </table>
+          <div>
+            <table class="scores">
+              <caption class="sr">Evaluation accuracy by selector</caption>
+              <thead><tr><th scope="col">Selector</th><th scope="col">Pairs</th><th scope="col">Records</th><th scope="col">Flags</th></tr></thead>
+              <tbody id="score-table"></tbody>
+            </table>
+            <p class="small study-foot" id="training-repeat"></p>
+            <p class="small" id="example-links"></p>
+          </div>
+        </div>
+        <div id="study-panels" hidden>
+          <h3>Which changes were hardest?</h3>
+          <p id="linked-summary"></p>
+          <div class="comparison-key"><span>Earlier adapter</span><span>Selected LoRA</span><span>Correct pairs</span></div>
+          <div id="breakdown"></div>
+          <p class="small">Choose a row to replay those cases. The chart shows the main survey in its original order.</p>
+          <div class="results-grid checks">
+            <article>
+              <h3>Should the model abstain?</h3>
+              <p>For each missing quantity we counted how often the selector still supplied enough evidence for the calculator to return a number. Lower is better.</p>
+              <table class="scores">
+                <caption class="sr">Unsupported estimates among missing quantities</caption>
+                <thead><tr><th>Selector</th><th>Mass</th><th>Radius</th></tr></thead>
+                <tbody id="unsupported-table"></tbody>
+              </table>
+              <p class="small study-foot" id="flag-summary"></p>
+            </article>
+            <article>
+              <h3>Did it keep the usable evidence?</h3>
+              <p>Among quantities we can estimate, we counted exact matches for the value, uncertainty and claim flag. A dash in a required slot loses that estimate.</p>
+              <table class="scores">
+                <caption class="sr">Exact estimate recoveries among supported quantities</caption>
+                <thead><tr><th>Selector</th><th>Mass</th><th>Radius</th></tr></thead>
+                <tbody id="recovered-table"></tbody>
+              </table>
+              <p class="small study-foot" id="miss-summary"></p>
+            </article>
+          </div>
+          <div class="results-grid checks">
+            <article>
+              <h3>Does reading order matter?</h3>
+              <p id="order-copy"></p>
+              <table class="scores">
+                <caption class="sr">Correct pairs by reading order</caption>
+                <thead><tr><th>Selector</th><th>Filed</th><th>Reversed</th><th>Stable</th><th>Average</th></tr></thead>
+                <tbody id="order-table"></tbody>
+              </table>
+              <p class="small study-foot" id="average-copy"></p>
+            </article>
+            <article>
+              <h3>What else changed?</h3>
+              <p id="general-copy"></p>
+              <table class="scores">
+                <caption class="sr">Correct answers without constrained decoding</caption>
+                <thead><tr><th>Check</th><th>Base</th><th>Earlier</th><th>LoRA</th></tr></thead>
+                <tbody id="control-table"></tbody>
+              </table>
+              <p class="small study-foot" id="control-copy"></p>
+              <p class="small" id="echo-copy"></p>
+            </article>
+          </div>
+          <div class="archive">
+            <div class="eyebrow">External check &nbsp; / &nbsp; NASA Exoplanet Archive</div>
+            <h3>How close are the calculated values?</h3>
+            <div class="results-grid">
+              <div>
+                <p id="numerical"></p>
+                <p id="largest"></p>
+                <table class="scores">
+                  <caption class="sr">Count of planets by absolute difference from the published value</caption>
+                  <thead><tr><th>Difference</th><th>Mass</th><th>Radius</th></tr></thead>
+                  <tbody id="difference-table"></tbody>
+                </table>
+                <p class="small study-foot">The ranges show all planets in the comparison. We chose the cut points after seeing the largest differences.</p>
+                <p>These are consistency checks. Published estimates may use the same observations as the calculation. Simplified orbits, stellar brightness and correlated errors can affect the comparison.</p>
+                <details>
+                  <summary>Selection and sources</summary>
+                  <p>We used all matching default solutions with transit and radial velocity flags, a measured mass, eccentricity from 0 to 0.05, inclination from 87° to 93° and transit depth up to 1%. All seven quantities needed two-sided errors. We excluded limits and used the larger side of each reported uncertainty.</p>
+                  <p>The California Institute of Technology operates the <a href="https://doi.org/10.26133/NEA12">NASA Exoplanet Archive</a> for NASA under the Exoplanet Exploration Program. See <a href="https://doi.org/10.3847/PSJ/ade3c2">Christiansen et al. (2025)</a> and the <a id="source-table">source papers and query</a>.</p>
+                </details>
+              </div>
+              <div>
+                <h4>Two signals, one unit</h4>
+                <p>The biggest radius difference was for TOI-4602.01. The archive depth field gives 60 ± 20 parts per million. <a href="https://arxiv.org/pdf/2604.11728#page=7">Di Maio et al.</a> quote those numbers for a feature in the planet’s transmission spectrum. Their <a href="https://arxiv.org/pdf/2604.11728#page=15">fitted radius ratio</a> implies about 434 parts per million for the geometric transit depth.</p>
+                <p>That coincidence calls for a check of the field’s meaning. We kept the original value. We found this example by reading the paper after the calculation. <a id="archive-detail">See both outliers and the sources</a>.</p>
+                <h4>A separate simulated review</h4>
+                <p id="archive-copy"></p>
+                <p>This exercise uses real measurements in fictional records. It makes no claim about the reliability of the original papers or the model’s ability to interpret them.</p>
+              </div>
+            </div>
+          </div>
+          <details class="training">
+            <summary>Training and model selection</summary>
+            <div class="results-grid">
+              <div>
+                <p id="selection-copy"></p>
+                <p>Single sees one version per system. Paired sees both versions for half as many systems. Double sees both for every system. Mirror adds the reversed logs. Expanded adds new systems instead, and Varied describes those new systems with different wording.</p>
+                <p class="small">The first development comparison showed sensitivity to reading order. We registered the last three runs before training them. No test cases entered that choice.</p>
+              </div>
+              <table class="scores">
+                <caption class="sr">Development comparison by training method</caption>
+                <thead><tr><th>Method</th><th>Records</th><th>Correct</th><th>Stable</th></tr></thead>
+                <tbody id="development-table"></tbody>
+              </table>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -188,7 +307,7 @@
         <div class="method-grid">
           <div>
             <h3>Which measurements count?</h3>
-            <p>Each record mixes observations of a fictional target with possible distractions, including nearby stars and earlier fits. A pair keeps the numbers fixed and changes which evidence applies.</p>
+            <p>Each record mixes observations of a fictional target with possible distractions, including nearby stars and earlier fits. Both versions use the same numbers, IDs and menus. A selector that ignores the edited words must fail at least one version of every pair.</p>
             <p>GPT-OSS sees the notes and candidate letters for the stellar fit, orbital period, transit depth and radial velocity semi-amplitude. It should choose a letter only when one measurement qualifies. The reported planet values stay hidden until the check.</p>
             <p>A fixed calculator reads the numbers and units attached to those notes. The model learns to choose the evidence. The calculator does the arithmetic.</p>
           </div>
@@ -203,21 +322,20 @@
           <div>
             <h3>Limits</h3>
             <p>The equations assume a circular orbit seen edge-on, a uniformly bright star, no extra light and a planet much less massive than the star. The calculator propagates independent errors to first order.</p>
-            <p>The test uses synthetic logs with known labels. Its scores do not establish accuracy on real survey data. Even a matching flag can hide a wrong choice of evidence.</p>
-            <p>We also tried 100 short questions without a menu on addition, score lookup, medians, weekdays and letter case. The base answered 91 correctly and the adapter answered 94. It gained four median questions and lost one. This small check cannot rule out other regressions.</p>
+            <p>The survey uses synthetic logs with known labels. Its scores cannot establish accuracy on real observing notes. Even a matching flag can hide a wrong choice of evidence. A program with complete knowledge of the templates could solve the survey.</p>
+            <p id="arc-citation" hidden>The general check uses <a href="https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453">AllenAI ARC-Challenge validation</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. A short test cannot exclude broader regressions or prior exposure to the questions.</p>
             <p>See the <a href="https://exoplanetarchive.ipac.caltech.edu/docs/poet_calculations.html">NASA Exoplanet Archive equations</a>, <a href="https://doi.org/10.3847/0004-6256/152/2/41">IAU nominal radii and mass parameters</a> and <a href="https://physics.nist.gov/cuu/Uncertainty/combination.html">NIST uncertainty guide</a>.</p>
           </div>
           <div>
             <h3>Platforms used</h3>
             <p id="platform">The experiment uses Halo 1.3.1 and the public <a href="https://huggingface.co/openai/gpt-oss-20b/tree/6cee5e81ee83917806bbde320786a8fb61efebee">openai/gpt-oss-20b checkpoint</a> at revision <code>6cee5e81</code>.</p>
             <p id="compute"></p>
-            <p>Codex (GPT-6) wrote the generator and the separate field cases. Code produced the survey labels. We chose the adapter on 30 development pairs before scoring the test set. At a learning rate of 0.00015, the simple wording gave 17 correct pairs and varied wording gave 10. Reducing the rate to 0.00004 with the same varied wording gave 19.</p>
-            <p>See the <a href="https://huggingface.co/mat092011/halo-planet-hunter/tree/9139de40cb1a3df6f7c5c2ac7c930cac990801d3">adapter</a> and <a href="https://huggingface.co/datasets/mat092011/halo-planet-hunter/tree/92f25385f1f0babdd38fa001b81c8c7dcf70236b">data</a>. A second evaluation from a clean checkout with the downloaded adapter reproduced every prediction.</p>
+            <p>Codex (GPT-6) wrote the survey generator and the separate field cases. Code produced the survey labels. Hugging Face hosts the <a id="model-link" href="https://huggingface.co/mat092011/halo-planet-hunter/tree/9139de40cb1a3df6f7c5c2ac7c930cac990801d3">adapter</a>, <a id="data-link" href="https://huggingface.co/datasets/mat092011/halo-planet-hunter/tree/92f25385f1f0babdd38fa001b81c8c7dcf70236b">data</a> and this replay.</p>
             <h3>Reproduction</h3>
-            <p>Open the <a href="https://github.com/mat092011/halo/tree/space/competition/planet">code and experiment guide</a>. From the root of the space branch inside the Halo image, run the following command to verify the adapter hashes and score both models. It took 55.470 and 39.307 seconds on two runs with cached weights.</p>
-            <pre><code>python -m competition.planet.reproduce</code></pre>
-            <p>To retrain the LoRA adapter on the query, key, value and output projections, use the commands below. The second command evaluates the new weights.</p>
-            <pre><code>python -m competition.planet.train --out /tmp/planet
+            <p>Open the <a id="code-link" href="https://github.com/mat092011/halo/tree/space/competition/planet">code and experiment guide</a>. From the checkout root in the public Halo Hopper image, run the command below on one H200. It verifies the adapter files before scoring.</p>
+            <pre><code id="reproduce">python -m competition.planet.reproduce</code></pre>
+            <p id="recipe-copy">The training command fits the query, key, value and output projections with low-rank adapters.</p>
+            <pre><code id="train-command">python -m competition.planet.train --out /tmp/planet
 python -m competition.planet.evaluate --adapter /tmp/planet/adapter --out /tmp/scores</code></pre>
           </div>
         </div>

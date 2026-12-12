@@ -1,35 +1,50 @@
 # Planet Hunter · Which observations still count?
 
-[Interactive results](https://huggingface.co/spaces/mat092011/halo-planet-hunter) · [Method and equations](competition/planet/README.md) · [Evidence](competition/planet/results/README.md) · [Adapter](https://huggingface.co/mat092011/halo-planet-hunter) · [Data](https://huggingface.co/datasets/mat092011/halo-planet-hunter)
+[Interactive writeup](https://huggingface.co/spaces/mat092011/planet-hunter-evidence) · [Study](competition/planet/study/README.md) · [Source checks](competition/planet/study/ARCHIVE.md) · [Adapters](https://huggingface.co/mat092011/planet-hunter-evidence) · [Dataset](https://huggingface.co/datasets/mat092011/planet-hunter-evidence)
 
-**White Circle Halo Competition** · `ft-gpt-oss` · branch `space` · Team lead: @mat092011
+White Circle Halo Competition · `ft-gpt-oss` · Branch `planet-v2` · Team lead: @mat092011
 
-If an observer withdraws the only velocity fit, a transit can still support a radius estimate. Can GPT-OSS withhold the mass and keep the radius? The model selects evidence from a fictional observing log. The same [calculator](competition/planet/physics.py) turns those choices into estimates, uncertainties and consistency flags for every method.
+An observer replaces a stellar fit, but the decision appears in a note about velocity.
+Can GPT-OSS follow that instruction and keep the other measurements it still needs?
+We trained a small attention adapter with Halo on a Modal H200.
+The model selects records. A [calculator](competition/planet/physics.py) turns their values
+into planet mass, radius, uncertainty and consistency checks.
 
-## How we tested it
+## Same numbers, different decisions
 
-1. Generate 800 training pairs. Each pair changes one evidence choice, sometimes by revising two notes. Reserve different catalogues, layouts and wording for evaluation.
-2. Train GPT-OSS 20B adapters with Halo LoRA on a Modal H200. Select [run D](competition/planet/results/README.md) on development data and freeze the model.
-3. Score two records per pair, four choices per record. One wrong choice fails the pair. Compare with the unmodified model and a fixed status rule.
-4. Repeat with the downloaded adapter and compare every prediction. Inspect the harder field cases separately.
+A pair shows the same fictional observing log twice. An edit changes which record to trust.
+Each side needs four exact evidence choices, including abstentions. We selected an adapter
+on development data and [locked its weights](competition/planet/study/LOCK.md) before generating
+three new test draws. The strongest gain came when the decision appeared in another note.
 
-| Check | Base | Status rule | Adapter |
-| --- | ---: | ---: | ---: |
-| Survey pairs solved out of 180 | 8 | 11 | 152 |
-| Unsupported estimates out of 317, lower is better | 108 | 92 | 14 |
-| Separately written pairs solved out of 16 | 0 | 2 | 8 |
+| Check | GPT-OSS | Earlier adapter | Selected adapter | Training repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Survey pairs solved of 360 | 2 | 117 | 306 | 289 |
+| Decision in another note, of 180 | 0 | 12 | 153 | 142 |
+| Unsupported estimates of 682, lower is better | 192 | 118 | 29 | 47 |
+| Separately written pairs solved of 20 | 0 | 7 | 7 | No run |
 
-Try **Your pick** in the replay and remove the transit depth. Then open **Field cases**. The adapter failed all four pairs that required recognizing a replacement. All observations are synthetic.
+The gain did not carry over to the small separately written set. The selected adapter gave
+five unsupported estimates there, compared with one from its predecessor.
+The [full results](competition/planet/study/README.md) report both orders, all six training
+candidates, unconstrained decoding and unrelated science questions.
+
+In the replay, try pair 6 to see the corrected replacement. Pair 121 shows a regression.
+A [separate comparison with the NASA Exoplanet Archive](competition/planet/study/ARCHIVE.md)
+shows how the same units can describe two different signals. The calculator check uses
+published values directly. Neither experiment establishes accuracy on real observing notes.
 
 ## Reproduce the comparison
 
-Run from the root of this branch in the Halo 1.3.1 Hopper image on one H200.
+Use one H200 and the public Halo Hopper 1.3.1 image. The command checks all three adapters,
+then writes every prediction and the aggregate scores to a fresh directory.
 
 ```bash
-python -m competition.planet.reproduce
+python -m competition.planet.study.reproduce
 ```
 
-The command verifies both adapter files and writes the predictions to a fresh directory. See the [submission summary](competition/SUBMISSION.md) and [manifest](competition/submission.yaml). The independent Qwen3 collaboration experiments live on branch `work`.
+See the [run guide](competition/planet/study/RUN.md), [submission summary](competition/SUBMISSION.md)
+and [manifest](competition/submission.yaml).
 
 ## Original Halo participant guide
 

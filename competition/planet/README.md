@@ -1,4 +1,10 @@
-# Planet Hunter
+# Planet Hunter · Original survey
+
+The [current entry](study/README.md) measures the newer Varied adapter against this earlier
+model and the unmodified checkpoint. Use the [current reproduction guide](study/RUN.md)
+to compare them. This page preserves the original study. Its older Hub links may require
+access to the private review snapshots. The current model includes the earlier adapter
+in `previous/`, and the dataset includes its training messages in `controls/legacy.jsonl.gz`.
 
 A transit gives a planet's radius if the stellar radius is known. A radial velocity measurement contributes to its mass estimate. A retracted velocity fit should therefore change one estimate while leaving the other alone. Planet Hunter asks whether an adapter can learn to make this distinction from the observing log.
 

@@ -23,6 +23,15 @@ def interventions(row):
     return {"radius": radius, "mass": mass}
 
 
+def write_replay(destination: Path, payload: dict):
+    """Write a static, account-free replay beside the saved numerical results."""
+    shutil.copytree(Path(__file__).with_name("site"), destination)
+    (destination / "results.js").write_text(
+        "window.PLANET = " + json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+
+
 def build(scores: Path, destination: Path, platform: str):
     report = json.loads((scores / "scores.json").read_text())
     summary = report["survey"]
@@ -67,10 +76,7 @@ def build(scores: Path, destination: Path, platform: str):
         "transfer": report.get("field"),
         "platform": platform,
     }
-    shutil.copytree(Path(__file__).with_name("site"), destination)
-    (destination / "results.js").write_text(
-        "window.PLANET = " + json.dumps(payload, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8"
-    )
+    write_replay(destination, payload)
 
 
 def main():
