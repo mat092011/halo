@@ -27,7 +27,7 @@ The first command prepares the exact training messages, resolves the paths in [r
 python -m competition.planet.report --scores /tmp/scores --out /tmp/replay --platform "One H200 on Modal"
 ```
 
-Open the exported index.html locally. The replay contains every survey pair. The separately authored cases have their own scores in scores.json. To generate only the dataset, use `--prepare-only` on the training command, then run
+Open the exported index.html locally. The replay contains every survey pair. Select **Your pick** to try a different combination of measurements. The same calculator supplies the estimates for every combination. The separately authored cases have their own scores in scores.json. To generate only the dataset, use `--prepare-only` on the training command, then run
 
 ```bash
 python -m competition.planet.dataset --train-file /tmp/planet/train.jsonl --out /tmp/export

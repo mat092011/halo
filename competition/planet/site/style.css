@@ -101,7 +101,12 @@ section + section, footer { border-top: 1px solid var(--border) }
 .board { border: 1px solid #354555; border-radius: 12px; overflow: hidden; background: var(--panel) }
 .controls { gap: 1rem; padding: 1.25rem 1.65rem; background: #142231; border-bottom: 1px solid #354555 }
 .controls h3 { font: 1.5rem/1.15 var(--mono); margin-top: .35rem; letter-spacing: -.04em; overflow-wrap: anywhere }
-.switches { gap: 1rem }
+.switches { gap: 1rem; flex-wrap: wrap }
+#pick { margin: 0 0 1.2rem }
+#slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin-top: .75rem }
+#slots label { color: var(--mint); font: .85rem var(--mono) }
+#slots select { display: block; width: 100%; padding: .3rem; margin-top: .3rem }
+.switches [data-model] { padding-inline: clamp(.4rem, 1vw, 1rem) }
 .switch { padding: 4px; border-radius: 8px; background: #0a131e; border: 1px solid #314151; gap: 3px }
 .switch button { color: #c0cede; background: transparent; padding: 0 1.1rem; border: 0; min-height: 36px }
 .switch button:hover { color: white; background: var(--border) }

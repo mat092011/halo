@@ -127,6 +127,7 @@
                 <button type="button" data-model="rule">Rule</button>
                 <button type="button" data-model="base">Base</button>
                 <button type="button" data-model="tuned">LoRA</button>
+                <button type="button" data-model="manual">Your pick</button>
               </div>
             </div>
           </div>
@@ -135,6 +136,10 @@
             <div class="log">
               <div class="subhead"><h4>Observing log</h4><span class="legend">Text that changes</span></div>
               <ol id="notes"></ol>
+              <div id="pick" hidden>
+                <p class="small">Choose a note for each measurement, or leave it blank. Change one choice to see which estimates depend on it.</p>
+                <div id="slots"></div>
+              </div>
               <table class="choices">
                 <caption class="sr">Selected note letters compared with the reference</caption>
                 <thead><tr><th scope="col">Evidence</th><th scope="col">Star</th><th scope="col">Period</th><th scope="col">Depth</th><th scope="col"><abbr title="Radial velocity">RV</abbr></th></tr></thead>

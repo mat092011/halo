@@ -10,6 +10,33 @@ from competition.planet.physics import solve
 KINDS = ("host", "period", "depth", "rv")
 SCENARIOS = ("withdrawal", "conflict", "scope", "revision", "limit")
 
+# A separate stream varies how an observer describes a decision. It cannot change
+# a value, a letter, a label, an ordering or the membership of a split.
+_phrases = {
+    "accepted": (
+        "endorsed by the team",
+        "selected for analysis",
+        "fit stands",
+        "passed quality checks",
+        "preferred",
+        "confirmed",
+        "in force",
+        "use this solution",
+        "retained in catalogue",
+        "validated",
+        "recommended value",
+        "approved by the panel",
+        "review passed",
+        "adopted for publication",
+        "chosen",
+        "team agrees",
+    ),
+    "withdrawn": ("invalidated", "discarded", "no longer valid", "ruled out", "cancelled", "rejected"),
+    "superseded": ("out of date", "retired", "displaced by a newer solution", "old fit", "no longer used"),
+    "tentative": ("tentative", "still being checked", "not yet reviewed", "awaiting approval", "preliminary"),
+    "limit": ("limit with no detection", "only a bound", "ceiling only", "no significant detection"),
+}
+
 
 class _Survey(NamedTuple):
     prefixes: tuple[str, ...]
@@ -125,13 +152,17 @@ def _pair(rng: Random, survey: _Survey, pair_id: str, scenario: str, number: int
     letters = rng.sample(ascii_uppercase, len(records))
     notes = [[], []]
     selected = [{kind: [] for kind in KINDS} for _ in notes]
+    language = Random(f"phrasing:{pair_id}")
     for letter, (kind, data, first, second) in zip(letters, records, strict=True):
         layout = rng.choice(survey.formats)
         field = survey.labels[KINDS.index(kind)]
         accepted = rng.choice(survey.accepted)
+        paraphrase = survey is _surveys["train"] and language.random() < 0.8
+        terms = {key: language.choice(values) for key, values in _phrases.items()} if paraphrase else {}
         for side, state in enumerate((first, second)):
             star = neighbor if state == "foreign" else target
-            status = accepted if state in ("accepted", "foreign") else getattr(survey, state)
+            label = "accepted" if state == "foreign" else state
+            status = terms.get(label, accepted if label == "accepted" else getattr(survey, label))
             text = layout.format(star=star, field=field, state=status, value=_measurement(kind, data))
             notes[side].append({"id": letter, "kind": kind, "text": text, "data": data.copy()})
             if state == "accepted":

@@ -6,6 +6,7 @@
 
   const get = id => document.getElementById(id);
   const names = { base: "Base", tuned: "LoRA", rule: "Rule" };
+  const selections = new Map();
   const features = ["stellar fit", "orbital period", "transit depth", "radial velocity"];
   const scenarios = {
     conflict: "Competing fits",
@@ -36,7 +37,8 @@
       get("footnote").textContent = "Development preview. Switch records to see how a change of status affects the estimates. No trained adapter is included.";
     }
     document.querySelectorAll("[data-model]").forEach(button => {
-      if (!data.scores[button.dataset.model]) button.remove();
+      const key = button.dataset.model;
+      if (key === "manual" ? !data.pairs[0].options : !data.scores[key]) button.remove();
     });
     get("result-copy").textContent = "The survey covers " + data.total_pairs.toLocaleString("en") +
       " pairs. A record counts as correct when all four choices match the reference. " +
@@ -85,7 +87,7 @@
       log.append(item);
     }
     get("evidence").replaceChildren();
-    for (const [title, letters] of [[names[model], ids], ["Reference", row.answer]]) {
+    for (const [title, letters] of [[names[model] || "You", ids], ["Reference", row.answer]]) {
       const tr = element("tr");
       const label = element("th", title);
       label.scope = "row";
@@ -177,11 +179,35 @@
     return card;
   }
 
+  function manual(row, options) {
+    if (!selections.has(row.id)) selections.set(row.id, ["-", "-", "-", "-"]);
+    const ids = selections.get(row.id);
+    const slots = get("slots");
+    slots.replaceChildren();
+    ["host", "period", "depth", "rv"].forEach((kind, i) => {
+      const label = element("label", ["Star", "Period", "Depth", "RV"][i]);
+      const select = element("select");
+      select.add(new Option("—", "-"));
+      for (const note of row.notes.filter(n => n.kind === kind)) select.add(new Option(note.id, note.id));
+      select.value = ids[i];
+      select.onchange = () => {
+        ids[i] = select.value;
+        render();
+        slots.querySelectorAll("select")[i].focus({preventScroll:true});
+      };
+      label.append(select);
+      slots.append(label);
+    });
+    const [h, p, d, k] = ids;
+    return {ids, result: {radius: options.radius[h+d], mass: options.mass[h+p+k]}};
+  }
+
   function render() {
     const pair = data.pairs[index];
     const row = pair.rows[side];
     const other = pair.rows[1 - side];
-    const prediction = row[model];
+    get("pick").hidden = model !== "manual";
+    const prediction = model === "manual" ? manual(row, pair.options) : row[model];
     const changed = features.filter((_, i) => row.answer[i] !== other.answer[i]);
     const matched = row.answer.filter((id, i) => prediction.ids[i] === id).length;
     const verdict = matched + " of 4 choices correct";
@@ -190,7 +216,7 @@
     get("target").textContent = row.target;
     get("verdict").textContent = verdict;
     get("verdict").className = matched === 4 ? "good" : "bad";
-    get("announcement").textContent = row.target + ", record " + (side ? "B" : "A") + ", " + names[model] + ". " + verdict;
+    get("announcement").textContent = row.target + ", record " + (side ? "B" : "A") + ", " + (names[model] || "Your pick") + ". " + verdict;
     document.querySelectorAll("[data-side]").forEach(button =>
       button.setAttribute("aria-pressed", Number(button.dataset.side) === side));
     document.querySelectorAll("[data-model]").forEach(button =>

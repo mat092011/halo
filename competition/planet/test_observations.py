@@ -13,7 +13,11 @@ pytestmark = pytest.mark.cpu
 
 @pytest.mark.parametrize("split", ["train", "dev", "test"])
 def test_visible_labels(split):
-    accepted = re.compile(r"\b(adopted|approved|current|final|accepted|signed off|cleared for use|ratified)\b")
+    accepted = re.compile(
+        r"\b(adopted|approved|current|final|accepted|signed off|cleared for use|ratified|endorsed by the team|"
+        r"selected for analysis|fit stands|passed quality checks|preferred|confirmed|in force|use this solution|"
+        r"retained in catalogue|validated|recommended value|review passed|chosen|team agrees)\b"
+    )
     flags = {"mass": set(), "radius": set()}
     units = set()
     rows = build_pairs(split, 100, 54)

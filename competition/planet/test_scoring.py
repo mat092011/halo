@@ -7,10 +7,22 @@ import pytest
 from competition.planet.evidence import choices, estimate, question
 from competition.planet.field_notes import field_pairs
 from competition.planet.observations import build_pairs
+from competition.planet.report import interventions
 from competition.planet.scoring import PAIRS, SEEDS, metrics, record, summarize
 from competition.planet.train import TRAIN_PAIRS, TRAIN_SEED
 
 pytestmark = pytest.mark.cpu
+
+
+def test_manual_replay_uses_the_same_estimates_for_both_sides():
+    for a, b in batched(build_pairs("dev", 10, 123), 2):
+        options = interventions(a)
+        assert options == interventions(b)
+        for row in (a, b):
+            h, p, d, k = row["answer"]
+            expected = estimate(row, row["answer"])["result"]
+            assert options["mass"][h + p + k] == expected["mass"]
+            assert options["radius"][h + d] == expected["radius"]
 
 
 def test_one_correct_side_never_passes_pair():

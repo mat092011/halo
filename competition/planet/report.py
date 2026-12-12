@@ -3,8 +3,24 @@
 import argparse
 import json
 import shutil
-from itertools import batched
+from itertools import batched, product
 from pathlib import Path
+
+from competition.planet.evidence import choices
+from competition.planet.physics import solve
+
+
+def interventions(row):
+    """Precompute each distinct mass or radius once for the reader's manual choices."""
+    host, period, depth, rv = choices(row)
+    values = {n["id"]: n["data"] for n in row["notes"]}
+    radius = {}
+    mass = {}
+    for h, d in product(host, depth):
+        radius[h + d] = solve(values.get(h), None, values.get(d), None, row["claims"])["radius"]
+    for h, p, k in product(host, period, rv):
+        mass[h + p + k] = solve(values.get(h), values.get(p), None, values.get(k), row["claims"])["mass"]
+    return {"radius": radius, "mass": mass}
 
 
 def build(scores: Path, destination: Path, platform: str):
@@ -20,7 +36,7 @@ def build(scores: Path, destination: Path, platform: str):
         for a, b in batched(rows, 2):
             if a["pair"] != b["pair"]:
                 raise ValueError("Mismatched IDs")
-            pairs.append({"scenario": a["scenario"], "rows": [a, b]})
+            pairs.append({"scenario": a["scenario"], "rows": [a, b], "options": interventions(a)})
     if len(pairs) != summary["pairs"]:
         raise ValueError("Missing or duplicate results")
     description = "All pairs are available above."
