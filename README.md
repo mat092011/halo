@@ -1,3 +1,38 @@
+# Planet Hunter · Which observations still count?
+
+[Interactive results](https://huggingface.co/spaces/mat092011/halo-planet-hunter) · [Method and equations](competition/planet/README.md) · [Evidence](competition/planet/results/README.md) · [Adapter](https://huggingface.co/mat092011/halo-planet-hunter) · [Data](https://huggingface.co/datasets/mat092011/halo-planet-hunter)
+
+**White Circle Halo Competition** · `ft-gpt-oss` · branch `space` · Team lead: @mat092011
+
+If an observer withdraws the only velocity fit, a transit can still support a radius estimate. Can GPT-OSS withhold the mass and keep the radius? The model selects evidence from a fictional observing log. The same [calculator](competition/planet/physics.py) turns those choices into estimates, uncertainties and consistency flags for every method.
+
+## How we tested it
+
+1. Generate 800 training pairs with one change per pair. Reserve different catalogues, layouts and wording for evaluation.
+2. Train GPT-OSS 20B adapters with Halo LoRA on a Modal H200. Select [run D](competition/planet/results/README.md) on development data and freeze the model.
+3. Score two records per pair, four choices per record. One wrong choice fails the pair. Compare with the unmodified model and a fixed status rule.
+4. Repeat with the downloaded adapter and compare every prediction. Inspect the harder field cases separately.
+
+| Check | Base | Status rule | Adapter |
+| --- | ---: | ---: | ---: |
+| Survey pairs solved out of 180 | 8 | 11 | 152 |
+| Unsupported estimates out of 317, lower is better | 108 | 92 | 14 |
+| Separately written pairs solved out of 16 | 0 | 2 | 8 |
+
+Try **Your pick** in the replay and remove the transit depth. Then open **Field cases**. The adapter failed all four pairs that required recognizing a replacement. All observations are synthetic.
+
+## Reproduce the comparison
+
+Run from the root of this branch in the Halo 1.3.1 Hopper image on one H200.
+
+```bash
+python -m competition.planet.reproduce
+```
+
+The command verifies both adapter files and writes the predictions to a fresh directory. See the [submission summary](competition/SUBMISSION.md) and [manifest](competition/submission.yaml). The independent Qwen3 collaboration experiments live on branch `work`.
+
+## Original Halo participant guide
+
 <p align="center">
     <img src="/logo.png" height="100" alt="Halo logo: a white ring on black">
     <h3 align="center">Halo Competition</h3>
