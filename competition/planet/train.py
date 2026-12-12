@@ -1,0 +1,59 @@
+"""Build the training messages and run a single-GPU Halo SFT job."""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+from competition.planet.evidence import question
+from competition.planet.observations import build_pairs
+
+RECIPE = Path(__file__).with_name("recipe.yaml")
+TRAIN_SEED = 7613
+TRAIN_PAIRS = 800
+
+
+def prepare(folder: Path, pairs: int) -> Path:
+    """Write all training rows and a resolved recipe in scratch, outside the checkout."""
+    folder = folder.resolve()
+    folder.mkdir(parents=True, exist_ok=True)
+    data = folder / "train.jsonl"
+    config = yaml.safe_load(RECIPE.read_text())
+    if config["seed"] != TRAIN_SEED or pairs <= 0:
+        raise ValueError("Check seed and pair count")
+    rows = build_pairs("train", pairs, TRAIN_SEED)
+    with data.open("x", encoding="utf-8") as file:
+        for row in rows:
+            messages = [
+                {"role": "user", "content": question(row)},
+                {"role": "assistant", "content": " ".join(row["answer"])},
+            ]
+            file.write(json.dumps({"messages": messages}, ensure_ascii=False) + "\n")
+    config["dataset"] = [str(data)]
+    config["output_dir"] = str(folder / "adapter")
+    recipe = folder / "sft.yaml"
+    recipe.write_text(yaml.safe_dump(config, sort_keys=False))
+    sys.stdout.write(f"{len(rows)} rows, SHA256 {hashlib.sha256(data.read_bytes()).hexdigest()}\n")
+    sys.stdout.flush()
+    return recipe
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--pairs", type=int, default=TRAIN_PAIRS)
+    parser.add_argument("--prepare-only", action="store_true")
+    args = parser.parse_args()
+    recipe = prepare(args.out, args.pairs)
+    if not args.prepare_only:
+        subprocess.run([sys.executable, "scripts/training/sft.py", str(recipe)], check=True)
+        if not (args.out / "adapter" / "adapter_model.safetensors").is_file():
+            raise FileNotFoundError("Halo did not write the PEFT adapter")
+
+
+if __name__ == "__main__":
+    main()

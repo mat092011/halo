@@ -1,0 +1,62 @@
+"""Build the offline replay from complete scored pairs, including failures."""
+
+import argparse
+import json
+import shutil
+from itertools import batched
+from pathlib import Path
+
+
+def build(scores: Path, destination: Path, platform: str):
+    report = json.loads((scores / "scores.json").read_text())
+    summary = report["survey"]
+    complete = "tuned" in summary["scores"]
+    if not complete and report["split"] != "dev":
+        raise ValueError("A preview must use development records")
+    pairs = []
+    for seed in report["seeds"]:
+        records = scores / f"{report['split']}-{seed}.jsonl"
+        rows = [json.loads(line) for line in records.read_text(encoding="utf-8").splitlines()]
+        for a, b in batched(rows, 2):
+            if a["pair"] != b["pair"]:
+                raise ValueError("Mismatched IDs")
+            pairs.append({"scenario": a["scenario"], "rows": [a, b]})
+    if len(pairs) != summary["pairs"]:
+        raise ValueError("Missing or duplicate results")
+    description = f"All pairs are available above. The survey uses {len(report['seeds'])} independent draws."
+    if complete:
+        interval = summary["paired"]["bootstrap_95"]
+        description += (
+            f" Both models use the same four-token menu. The paired 95% bootstrap interval for the gain runs "
+            f"from {100 * interval[0]:.1f} to {100 * interval[1]:.1f} percentage points."
+        )
+    if complete and "field" in report:
+        field = report["field"]
+        description += (
+            f" On {field['pairs']} additional pairs written independently of the generator, pair accuracy was "
+            f"{field['scores']['base']['pair']:.2%} before and {field['scores']['tuned']['pair']:.2%} after training."
+        )
+    payload = {
+        "pairs": pairs,
+        "total_pairs": summary["pairs"],
+        "scores": summary["scores"],
+        "summary": description,
+        "platform": platform,
+    }
+    shutil.copytree(Path(__file__).with_name("site"), destination)
+    (destination / "results.js").write_text(
+        "window.PLANET = " + json.dumps(payload, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf-8"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scores", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--platform", required=True, help="Verified platform usage for this run")
+    args = parser.parse_args()
+    build(args.scores, args.out, args.platform)
+
+
+if __name__ == "__main__":
+    main()
