@@ -62,11 +62,12 @@ def metrics(rows: list[dict], method: str) -> dict:
     }
 
 
-def _interval(rows: list[dict]) -> dict:
+def paired_interval(rows: list[dict], method: str, reference: str) -> dict:
+    """Resample whole matched pairs at fixed weights, including ties and losses."""
     gains = []
     for a, b in batched(rows, 2):
-        tuned = all(r["answer"] == r["tuned"]["ids"] for r in (a, b))
-        base = all(r["answer"] == r["base"]["ids"] for r in (a, b))
+        tuned = all(r["answer"] == r[method]["ids"] for r in (a, b))
+        base = all(r["answer"] == r[reference]["ids"] for r in (a, b))
         gains.append(int(tuned) - int(base))
     rng = Random(606)
     draws = sorted(mean(rng.choices(gains, k=len(gains))) for _ in range(4000))
@@ -80,9 +81,10 @@ def _interval(rows: list[dict]) -> dict:
     }
 
 
-def summarize(rows: list[dict]) -> dict:
+def summarize(rows: list[dict], methods: list[str] | None = None) -> dict:
     """Report each stratum, never pool the independently authored challenge with the main survey."""
-    methods = [key for key in ("base", "tuned", "rule") if key in rows[0]]
+    if methods is None:
+        methods = [key for key in ("base", "tuned", "rule") if key in rows[0]]
     groups = defaultdict(list)
     for row in rows:
         groups[row["scenario"]].append(row)
@@ -92,5 +94,5 @@ def summarize(rows: list[dict]) -> dict:
         "by_scenario": {key: {name: metrics(group, name) for name in methods} for key, group in groups.items()},
     }
     if "tuned" in methods and "base" in methods:
-        summary["paired"] = _interval(rows)
+        summary["paired"] = paired_interval(rows, "tuned", "base")
     return summary
