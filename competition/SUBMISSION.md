@@ -27,6 +27,7 @@ A pair needs four correct choices on both versions. The main score uses one read
 | Decisions in another note, of 180 | 0 | 12 | 153 |
 | Separate field set of 20 | 0 | 7 | 7 |
 | Later [order study](planet/study/extension/README.md) of 60 | 2 | 37 | 56 |
+| Later [placement study](planet/study/distance/README.md) of 64 | 0 | 1 | 12 |
 
 Seeds 18731, 25609 and 34963 gave 1, 0 and 1 of 120 pairs on the base and 99, 106 and 101
 on Varied. Repeating training with seed 14557 gave 289 of 360. Unsupported estimates
@@ -52,11 +53,12 @@ and the [archive table and papers](planet/study/ARCHIVE.md).
 
 ## Limits
 
-The survey uses fictional logs with typed measurements. On separately written cases Varied
-made 5 unsupported estimates of 10 against 1 for D. The catalogue exercise used invented
-reviews. The later study had only one candidate in 96 of 180 unchanged groups.
-Requiring agreement across orders prevented one unsupported estimate but lost ten
-correct ones. We have no model scores on real observing notes.
+The logs are fictional and use typed menus. On the first 20 field pairs Varied made 5
+unsupported estimates of 10 against 1 for D. The catalogue reviews were simulated.
+The order study had one candidate in 96 of 180 unchanged groups. Agreement prevented one
+unsupported estimate and lost ten correct estimates. The four new fits solved 24 to 33
+of 64 placement pairs and lost survey pairs at both seeds. We have no model scores on
+real observing notes.
 
 ## Acknowledgment
 
