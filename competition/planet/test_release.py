@@ -5,7 +5,7 @@ import hashlib
 import pytest
 
 from competition.planet import reproduce
-from competition.planet.controls import examples
+from competition.planet.control_questions import examples
 
 pytestmark = pytest.mark.cpu
 
