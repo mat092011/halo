@@ -5,6 +5,7 @@ import html
 import json
 import re
 import shutil
+from decimal import Decimal
 from itertools import batched
 from pathlib import Path
 
@@ -137,6 +138,20 @@ def render(data: dict, code: str, text: str, finding: str) -> str:
     return _insert(page, "@@CHOICES@@", text)
 
 
+def platform_text(runs: list[dict]) -> str:
+    """Keep the original figures intact and give the two follow-ups their own accounting."""
+    if len(runs) != 4 or any(r["optimizer_steps"] != 960 or r["examples"] != 15360 for r in runs):
+        raise ValueError("Check all four training records before reporting usage")
+    seconds = sum(Decimal(str(r["reported_train_runtime"])) for r in runs)
+    return (
+        "The reading order check used one Modal H200 for 60 authored and 120 survey pairs. "
+        f"The placement experiment added four fits on one H200 at a time, with {seconds:,.1f} "
+        "trainer seconds in total, excluding setup and evaluation. On one H200, eight models "
+        "each read 64 authored pairs, two placements of 128 synthetic pairs and 120 survey pairs "
+        "in both orders. That produced 14,080 four-choice replies."
+    )
+
+
 def build(site: Path, results: Path, out: Path, source: Path | None = None):
     if {p.name for p in site.iterdir()} != ORIGINAL_SITE:
         raise ValueError("Expected the nine-file reading order replay")
@@ -150,6 +165,9 @@ def build(site: Path, results: Path, out: Path, source: Path | None = None):
     old = '<p><a href="order.html">Follow-up · What if the model reads the log twice? →</a></p>'
     new = '<p><a href="distance.html">Follow-up · Where does the ruling belong? →</a></p>'
     index = _insert(index, old, old + "\n            " + new)
+    platforms = platform_text(json.loads((DIRECTORY / "fits.json").read_text())["runs"])
+    compute = '<p id="compute"></p>'
+    index = _insert(index, compute, compute + "\n            <p>" + html.escape(platforms) + "</p>")
     order = (site / "order.html").read_text()
     anchor = '<section id="design">'
     pointer = '<p><a href="distance.html">Next experiment · Where does the ruling belong? →</a></p>'
@@ -162,7 +180,9 @@ def build(site: Path, results: Path, out: Path, source: Path | None = None):
     (out / "distance.html").write_text(page)
     (out / "index.html").write_text(index)
     (out / "order.html").write_text(order)
-    (out / "README.md").write_text((site / "README.md").read_text().rstrip() + "\n\n" + addition + "\n")
+    card = (site / "README.md").read_text().rstrip()
+    card = _insert(card, "## Platforms used", "## Platforms used\n\n" + platforms)
+    (out / "README.md").write_text(card + "\n\n" + addition + "\n")
 
 
 def main():

@@ -6,12 +6,19 @@ import pytest
 
 from competition.planet.evidence import question
 from competition.planet.study.distance.inputs import authored
-from competition.planet.study.distance.space import cases, instruction, render
+from competition.planet.study.distance.space import cases, instruction, platform_text, render
 from competition.planet.study.distance.test_inputs import fixtures
 from competition.planet.study.distance.test_measure import fake_output
 from competition.planet.study.logbook import log_pairs
 
 pytestmark = pytest.mark.cpu
+
+
+def test_platform_note_keeps_tenths_of_seconds():
+    runs = [{"optimizer_steps": 960, "examples": 15360, "reported_train_runtime": 30.1}] * 4
+    assert "120.4 trainer seconds" in platform_text(runs)
+    with pytest.raises(ValueError, match="training records"):
+        platform_text(runs[:3])
 
 
 def test_replay_preserves_both_versions_and_annotations():
