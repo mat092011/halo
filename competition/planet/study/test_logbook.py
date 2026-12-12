@@ -108,7 +108,7 @@ def test_isolated_intervention(split):
 
 
 def test_exposure_and_split_boundaries():
-    single, pair, double = (training_rows(k) for k in CANDIDATES)
+    single, pair, double = (training_rows(k) for k in CANDIDATES[:3])
     single_ids, pair_ids, double_ids = ({r["id"] for r in rows} for rows in (single, pair, double))
     assert len(single_ids) == len(pair_ids) == 3840
     assert len(single_ids & pair_ids) == 1920
@@ -129,3 +129,30 @@ def test_original_survey_is_byte_identical(tmp_path):
     prepare(tmp_path, TRAIN_PAIRS)
     digest = hashlib.sha256((tmp_path / "train.jsonl").read_bytes()).hexdigest()
     assert digest == "4c69fdcf801a96ec4fa501e5cd49ea2f2faf48f2d52dc677cda65a8789cf0014"
+
+
+def test_added_arms_hold_outcomes_and_counts_fixed():
+    expanded = training_rows("expanded")
+    varied = training_rows("varied")
+    assert len(expanded) == len(varied) == 15360
+    changes = 0
+    for a, b in zip(expanded, varied, strict=True):
+        for key in ("id", "pair", "target", "claims", "answer", "scenario"):
+            assert a[key] == b[key]
+        for x, y in zip(a["notes"], b["notes"], strict=True):
+            assert (x["id"], x["kind"], x["data"]) == (y["id"], y["kind"], y["data"])
+        changes += question(a) != question(b)
+    assert changes == 7680
+    mirror = training_rows("mirror")
+    assert len({question(r) for r in mirror}) == len(mirror) == 15360
+    seen = {}
+    for row in mirror:
+        if row["id"] in seen:
+            previous = seen.pop(row["id"])
+            assert previous["notes"] == row["notes"][::-1]
+            assert previous["answer"] == row["answer"]
+        else:
+            seen[row["id"]] = row
+    assert not seen
+    with pytest.raises(ValueError, match="training set"):
+        log_pairs("dev", 94, 40, vary_after=16)

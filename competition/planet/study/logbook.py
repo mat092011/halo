@@ -5,7 +5,7 @@ from string import ascii_uppercase
 from typing import NamedTuple
 
 from competition.planet.observations import KINDS, measurement, sample_claims, sample_measurements
-from competition.planet.study.language import DEV, TEST, TRAIN, Language
+from competition.planet.study.language import DEV, TEST, TRAIN, VARIED, Language
 
 DIRECT = ("withdrawal", "conflict", "scope", "revision", "limit")
 LINKED = ("replace_id", "replace_source", "tie", "clearance", "assignment")
@@ -16,7 +16,7 @@ DEV_SEED = 3803
 DEV_PAIRS = 160
 TEST_SEEDS = (18731, 25609, 34963)
 TEST_PAIRS = 120
-CANDIDATES = ("single", "paired", "double")
+CANDIDATES = ("single", "paired", "double", "mirror", "expanded", "varied")
 
 
 class Entry(NamedTuple):
@@ -175,10 +175,12 @@ def _pair(pair_id: str, language: Language, number: int, focus: str, scenario: s
     return rows
 
 
-def log_pairs(split: str, seed: int, count: int) -> list[dict]:
+def log_pairs(split: str, seed: int, count: int, *, vary_after: int | None = None) -> list[dict]:
     """Balance the ten scenarios and four slots. Limits only apply to depth and velocity."""
     if count <= 0 or count % (len(SCENARIOS) * len(KINDS)):
         raise ValueError("Choose a positive multiple of forty pairs")
+    if vary_after is not None and (split != "train" or not 0 <= vary_after < count):
+        raise ValueError("Language variation requires a valid offset inside the training set")
     language = {"train": TRAIN, "dev": DEV, "test": TEST}[split]
     rng = Random(f"planet:catalogue:{split}:{seed}")
     numbers = rng.sample(range(100000, 1000000, 2), count)
@@ -188,17 +190,34 @@ def log_pairs(split: str, seed: int, count: int) -> list[dict]:
         scenario = SCENARIOS[offset]
         kinds = ("depth", "rv") if scenario == "limit" else KINDS
         kind = kinds[cycle % len(kinds)]
-        pairs.extend(_pair(f"log-{split}-{seed}-{index}", language, number, kind, scenario))
+        wording = VARIED if vary_after is not None and index >= vary_after else language
+        pairs.extend(_pair(f"log-{split}-{seed}-{index}", wording, number, kind, scenario))
     return pairs
+
+
+def reverse_log(row: dict) -> dict:
+    """Reverse both the note order and the menu derived from that order. Keep the IDs fixed."""
+    return dict(row, notes=row["notes"][::-1])
+
+
+def training_size(candidate: str) -> int:
+    """Count training conversations after augmentation."""
+    if candidate not in CANDIDATES:
+        raise ValueError(f"Expected a training candidate in {CANDIDATES}")
+    return TRAIN_PAIRS * {"single": 1, "paired": 1, "double": 2}.get(candidate, 4)
 
 
 def training_rows(candidate: str) -> list[dict]:
     """The singleton arm takes one randomly oriented version from each of the same original logs."""
-    if candidate not in CANDIDATES:
-        raise ValueError(f"Expected a training candidate in {CANDIDATES}")
-    count = TRAIN_PAIRS // 2 if candidate == "paired" else TRAIN_PAIRS
-    rows = log_pairs("train", TRAIN_SEED, count)
+    size = training_size(candidate)
+    count = TRAIN_PAIRS if candidate in ("single", "mirror") else size // 2
+    vary = TRAIN_PAIRS if candidate == "varied" else None
+    rows = log_pairs("train", TRAIN_SEED, count, vary_after=vary)
     if candidate == "single":
         rows = rows[::2]
+    elif candidate == "mirror":
+        rows += [reverse_log(r) for r in rows]
+    if len(rows) != size:
+        raise ValueError(f"Wrong number of examples for {candidate}")
     Random(TRAIN_SEED).shuffle(rows)
     return rows

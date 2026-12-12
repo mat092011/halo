@@ -6,11 +6,6 @@ from competition.planet.scoring import metrics, paired_interval, summarize
 from competition.planet.study.logbook import CANDIDATES, DIRECT, LINKED
 
 
-def reverse_log(row: dict) -> dict:
-    """Reverse both the note order and the menu derived from that order. Keep the IDs fixed."""
-    return dict(row, notes=row["notes"][::-1])
-
-
 def robustness(original: list[dict], reversed_rows: list[dict], method: str) -> dict:
     """A stable success gets both logs right in both reading orders."""
     stable = correct = correct_reversed = flips = 0

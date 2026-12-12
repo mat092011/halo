@@ -89,6 +89,67 @@ TRAIN = Language(
     ),
 )
 
+VARIED = TRAIN._replace(
+    fields=("host mass and radius", "orbit duration", "light curve depth", "stellar reflex speed K"),
+    layouts=(
+        "{source} reported {field} {value} when observing {star}. {status}.",
+        "From the {source} log for {star}, {field} amounts to {value}. {status}.",
+        "For {star} the {source} result was {value} in {field}. {status}.",
+        "{status}. The {field} measured by {source} on {star} was {value}.",
+        "{source} observed {star} and obtained {value} for {field}. {status}.",
+        "{star} / {field} {value} / lab {source} / {status}.",
+    ),
+    accepted=(
+        "This is the working estimate",
+        "Included in the main table",
+        "Certified for release",
+        "The editors kept this measurement",
+        "Our final analysis retains this result",
+        "The collaboration backed this result",
+        "The decision was to accept",
+        "Admissible",
+    ),
+    rejected=(
+        "Subsequent revisions supersede this entry",
+        "The analysis excludes this result",
+        "Rejected on technical grounds",
+        "We vetoed it",
+        "No longer supported",
+        "The original authors withdrew this",
+    ),
+    tentative=("Only for discussion", "Still unsigned", "Tentative pending reduction", "Awaiting a ruling"),
+    limit=("We can quote only a ceiling", "A bound without a signal", "Upper limit, no signal"),
+    reported=("It requires a separate decision", "Status depends on the panel", "The adjudication record decides"),
+    replace=(
+        "The referee dismissed {loser}, so its competitor is our sole estimate.",
+        "The final paper uses {winner}. The editors excluded {loser}.",
+        "The signed release names {winner} as the only admissible {field} measurement.",
+        "The {field} comparison eliminated {loser}. Its counterpart got the approval.",
+        "The adopted {field} comes from {winner} alone.",
+        "The observers chose {winner} after excluding {loser}.",
+        "A revision disqualified {loser} and made the alternative definitive.",
+        "The decision went against {loser}. Only the remaining {field} fit stays in effect.",
+    ),
+    tie=(
+        ("{winner} is our only choice.", "{winner} and {loser} are both valid choices of equal status."),
+        ("{loser} lost the vote to {winner}.", "{loser} and {winner} both won approval without priority."),
+        ("Our list keeps {winner} only.", "Our list keeps {winner} and {loser} on equal terms."),
+        ("The authors retain only {winner}.", "The authors retain {winner} together with {loser}, both in use."),
+    ),
+    review=(
+        ("The board admitted {winner}.", "The board denied admission to {winner}."),
+        ("The chair granted permission for {winner}.", "The chair refused permission for {winner}."),
+        ("The reviewer accepted {winner}.", "The reviewer declined {winner}."),
+        ("The review cleared {winner} for use.", "The review has yet to clear {winner} for use."),
+    ),
+    match=(
+        "A second look identifies the star in {location} as {star}.",
+        "We can trace the observation at {location} to {star}.",
+        "The guide log shows that {star} fell into {location}.",
+        "The registration team found {star} inside {location}.",
+    ),
+)
+
 DEV = Language(
     ("Pax", "Dara"),
     ("Ash", "Elm", "Fir", "Beech", "Holly", "Oak", "Pine", "Cedar", "Yew", "Rowan"),

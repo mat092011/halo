@@ -7,8 +7,8 @@ import pytest
 from competition.planet.evidence import choices, question
 from competition.planet.scoring import paired_interval, record
 from competition.planet.study.evaluate import visible
-from competition.planet.study.logbook import CANDIDATES, log_pairs
-from competition.planet.study.science import reverse_log, robustness, science_counts, select, study_summary
+from competition.planet.study.logbook import CANDIDATES, log_pairs, reverse_log, training_size
+from competition.planet.study.science import robustness, science_counts, select, study_summary
 
 pytestmark = pytest.mark.cpu
 
@@ -91,7 +91,7 @@ def test_rank_uses_only_registered_metrics_and_tie_breaks():
     report = {
         "split": "dev",
         "survey": {"robustness": robust, "scores": scores},
-        "training_rows": {"single": 3840, "paired": 3840, "double": 7680},
+        "training_rows": {k: training_size(k) for k in CANDIDATES},
     }
     assert select(report) == "single"
     robust["single"]["correct_pairs"] -= 1

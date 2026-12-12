@@ -19,10 +19,11 @@ from competition.planet.study.logbook import (
     DEV_SEED,
     TEST_PAIRS,
     TEST_SEEDS,
-    TRAIN_PAIRS,
     log_pairs,
+    reverse_log,
+    training_size,
 )
-from competition.planet.study.science import reverse_log, select, study_summary
+from competition.planet.study.science import select, study_summary
 
 
 def groups(split: str):
@@ -115,7 +116,7 @@ def compare(split: str, adapters: dict[str, Path], out: Path, batch_size: int = 
             report["predictions"][filename] = _write_rows(out / filename, records)
         start_row = end
     if split == "dev" and set(CANDIDATES) <= adapters.keys():
-        report["training_rows"] = {name: TRAIN_PAIRS * (2 if name == "double" else 1) for name in CANDIDATES}
+        report["training_rows"] = {name: training_size(name) for name in CANDIDATES}
         report["winner"] = select(report)
         sys.stdout.write(f"Development winner {report['winner']}\n")
     report["seconds"] = time.monotonic() - start
