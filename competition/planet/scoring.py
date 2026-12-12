@@ -13,6 +13,9 @@ PAIRS = 60
 
 def record(row: dict, **predictions: list[str]) -> dict:
     """Attach the rule and any measured predictions after inference."""
+    collision = predictions.keys() & (row.keys() | {"truth", "rule"})
+    if collision:
+        raise ValueError(f"Prediction names must be distinct from record fields: {sorted(collision)}")
     return dict(
         row,
         truth=estimate(row, row["answer"]),

@@ -16,7 +16,7 @@ DEV_SEED = 3803
 DEV_PAIRS = 160
 TEST_SEEDS = (18731, 25609, 34963)
 TEST_PAIRS = 120
-CANDIDATES = ("single", "pair", "double")
+CANDIDATES = ("single", "paired", "double")
 
 
 class Entry(NamedTuple):
@@ -196,7 +196,7 @@ def training_rows(candidate: str) -> list[dict]:
     """The singleton arm takes one randomly oriented version from each of the same original logs."""
     if candidate not in CANDIDATES:
         raise ValueError(f"Expected a training candidate in {CANDIDATES}")
-    count = TRAIN_PAIRS // 2 if candidate == "pair" else TRAIN_PAIRS
+    count = TRAIN_PAIRS // 2 if candidate == "paired" else TRAIN_PAIRS
     rows = log_pairs("train", TRAIN_SEED, count)
     if candidate == "single":
         rows = rows[::2]

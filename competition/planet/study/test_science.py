@@ -8,7 +8,7 @@ from competition.planet.evidence import choices, question
 from competition.planet.scoring import paired_interval, record
 from competition.planet.study.evaluate import visible
 from competition.planet.study.logbook import CANDIDATES, log_pairs
-from competition.planet.study.science import reverse_log, robustness, science_counts, select
+from competition.planet.study.science import reverse_log, robustness, science_counts, select, study_summary
 
 pytestmark = pytest.mark.cpu
 
@@ -42,6 +42,19 @@ def test_reversal_requires_all_sides_and_exact_ids():
         robustness(first, other[::-1], "tuned")
     with pytest.raises(ValueError, match="two different"):
         robustness(first[:1], other[:1], "base")
+
+
+def test_method_names_cannot_overwrite_a_pair_id():
+    rows = log_pairs("dev", 84, 40)
+    with pytest.raises(ValueError, match="distinct from record fields"):
+        record(rows[0], pair=rows[0]["answer"])
+    methods = ["base", "legacy", *CANDIDATES]
+    original = [record(r, **dict.fromkeys(methods, r["answer"])) for r in rows]
+    reverse = [record(reverse_log(r), **dict.fromkeys(methods, r["answer"])) for r in rows]
+    assert [r["pair"] for r in original] == [r["pair"] for r in rows]
+    summary = study_summary(original, reverse, methods)
+    assert all(summary["robustness"][m]["stable_pairs"] == 40 for m in methods)
+    assert summary["direct"]["pairs"] == summary["linked"]["pairs"] == 20
 
 
 def test_recovery_distinguishes_wrong_values_from_false_positives():
@@ -78,11 +91,11 @@ def test_rank_uses_only_registered_metrics_and_tie_breaks():
     report = {
         "split": "dev",
         "survey": {"robustness": robust, "scores": scores},
-        "training_rows": {"single": 3840, "pair": 3840, "double": 7680},
+        "training_rows": {"single": 3840, "paired": 3840, "double": 7680},
     }
     assert select(report) == "single"
     robust["single"]["correct_pairs"] -= 1
-    assert select(report) == "pair"
+    assert select(report) == "paired"
     scores["double"]["unsupported"] -= 1
     assert select(report) == "double"
     robust["single"]["stable_pairs"] += 1
