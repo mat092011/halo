@@ -25,16 +25,17 @@ offline. A cold download of the base model takes additional time.
 
 ### Clean base checkout
 
-The original Halo commit does not contain this task. Export only the evaluator and experiments
-from the submission into a separate checkout of the original commit. The following commands
-use the submitted Git branch and a new scratch directory.
+The original Halo commit predates this task. Use the scorer from the submitted Git branch
+as a separate directory on Python's import path, after the base checkout. This leaves the
+base checkout unchanged.
 
 ```bash
 set -eo pipefail
 base=$(mktemp -d)
+task=$(mktemp -d)
 git archive f46dfdbb0bd1217101ed308fd449485d0602d01e | tar -xf - -C "$base"
-git archive HEAD competition/planet | tar -xf - -C "$base"
-(cd "$base" && python -m competition.planet.study.reproduce)
+git archive HEAD competition/planet | tar -xf - -C "$task"
+(cd "$base" && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$base:$task" python -m competition.planet.study.reproduce)
 ```
 
 The submitted branch keeps Halo's trainer and model loading code unchanged. The primary baseline
