@@ -2,10 +2,21 @@
 
 import pytest
 
+from competition.planet.study.echo import answer
 from competition.planet.study.general import arc_answer, arc_prompt, compare_decisions, evidence_answer
 from competition.planet.study.logbook import log_pairs
 
 pytestmark = pytest.mark.cpu
+
+
+def test_exact_line_echo_keeps_label_precedence_and_exact_format():
+    row = {"choices": {"label": ["2", "B"], "text": ["two", "one"]}, "answerKey": "2"}
+    assert answer(row, "2.") == (True, True)
+    assert answer(row, " b ") == (False, False)
+    assert answer(row, "2. two") == (None, True)
+    assert answer(row, "B. one") == (None, False)
+    for reply in ("two", "2. Two", "b. one", "2.  two", "2. two.", "2. two ", "2. two\n", "A. two"):
+        assert answer(row, reply) == (None, None)
 
 
 def test_arc_uses_digit_labels_and_original_order():
