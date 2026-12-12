@@ -90,3 +90,22 @@ The builder verifies the saved choices and metrics before embedding them.
 It adds an inspector and two navigation links. The original prediction files
 are left intact. The browser replays recorded decisions. It performs no
 inference and sends no text to another service.
+
+## Checks and corrections
+
+We rebuilt the audit file and all four training commands with
+`--prepare-only` from the locked comparison commit `1e681fcd`. The inputs
+matched byte for byte. The generated recipes matched the original recipe
+with the specified seed, scratch dataset and output paths. We also checked
+the decompressed training files from the pinned dataset.
+
+The [preflight](PREFLIGHT.md) describes the training launcher check. A
+separate check of a clean Halo checkout also needed to resolve both paths
+before comparing them. All 62 imported Halo modules then resolved to the
+unmodified checkout, with the evaluator outside it.
+
+With artificial test replies, an early page builder assumed every pair
+edited a single note. A revision in the survey control edits two notes
+to change one choice. The page now shows both. The static and interactive
+percentages also use the same rounding rule at a half tenth of a point.
+These display changes leave the prompts, answers and scoring unchanged.

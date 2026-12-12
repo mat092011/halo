@@ -6,12 +6,18 @@ import pytest
 
 from competition.planet.evidence import question
 from competition.planet.study.distance.inputs import authored
-from competition.planet.study.distance.space import cases, instruction, platform_text, render
+from competition.planet.study.distance.space import _sign, cases, instruction, platform_text, render
 from competition.planet.study.distance.test_inputs import fixtures
 from competition.planet.study.distance.test_measure import fake_output
 from competition.planet.study.logbook import log_pairs
 
 pytestmark = pytest.mark.cpu
+
+
+def test_effect_on_static_page_rounds_half_tenths_like_the_interactive_text():
+    assert _sign(4 / 64) == "+6.3"
+    assert _sign(-4 / 64) == "−6.3"
+    assert _sign(0.0) == "0.0"
 
 
 def test_platform_note_keeps_tenths_of_seconds():

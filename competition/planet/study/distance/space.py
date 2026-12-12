@@ -5,7 +5,7 @@ import html
 import json
 import re
 import shutil
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from itertools import batched
 from pathlib import Path
 
@@ -112,7 +112,9 @@ def payload(results: Path, source: Path) -> dict:
 
 
 def _sign(n: float) -> str:
-    return f"{100 * n:+.1f}".replace("-", "−") if n else "0.0"
+    """Keep the static label consistent with the browser's toFixed(1), including exact ties."""
+    points = Decimal.from_float(n * 100).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return f"{points:+.1f}".replace("-", "−") if n else "0.0"
 
 
 def render(data: dict, code: str, text: str, finding: str) -> str:
