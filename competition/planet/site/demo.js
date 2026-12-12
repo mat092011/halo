@@ -23,8 +23,10 @@
     if (className) node.className = className;
     return node;
   };
-  let index = 0;
-  let side = 0;
+  const query = new URLSearchParams(location.search);
+  const requested = data.pairs.findIndex(pair => pair.rows[0].pair === query.get("pair"));
+  let index = Math.max(0, requested);
+  let side = requested >= 0 && query.get("record") === "B" ? 1 : 0;
   let model = data.scores.tuned ? "tuned" : data.scores.base ? "base" : "rule";
 
   function renderScores() {
@@ -55,8 +57,12 @@
         " measurable quantities, the models recovered " + base.recovered + " and " + tuned.recovered + " respectively.";
       get("field").hidden = false;
       const score = data.transfer.by_scenario.replacement.tuned.pair;
-      get("field-result").textContent = "On field cases about replacing an observation, the adapter scored " + percent(score) +
-        ". Try Nacre-614. The last note tells you which stellar fit to discard.";
+      get("field-result").textContent = "On field cases about replacing an observation, the adapter scored " + percent(score) + ".";
+      if (data.pairs.some(pair => pair.rows[0].pair === "field-Nacre-614")) {
+        const link = element("a", "Try Nacre-614");
+        link.href = "?pair=field-Nacre-614#replay";
+        get("field-result").append(" ", link, ". The last note tells you which stellar fit to discard.");
+      }
     }
     for (const [key, title] of Object.entries(names)) {
       if (!data.scores[key]) continue;
@@ -255,6 +261,16 @@
   get("next").onclick = () => choose(index + 1);
   get("field").onclick = () => choose(data.pairs[index].field ? 0 : data.pairs.findIndex(p => p.field));
   get("cases").onchange = e => choose(Number(e.target.value));
+  get("use-adapter").hidden = !data.scores.tuned;
+  get("use-adapter").onclick = () => {
+    const row = data.pairs[index].rows[side];
+    selections.set(row.id, [...row.tuned.ids]);
+    render();
+  };
+  get("clear-picks").onclick = () => {
+    selections.delete(data.pairs[index].rows[side].id);
+    render();
+  };
   for (const button of document.querySelectorAll("[data-side]")) {
     button.onclick = () => { side = Number(button.dataset.side); render(); };
   }

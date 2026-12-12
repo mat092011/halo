@@ -22,6 +22,16 @@ python -m competition.planet.reproduce
 
 This command fetches the two adapter files by revision, verifies both hashes and prints the path to a fresh output directory. It uses no Hub token. During private review, cache the [snapshot](https://huggingface.co/mat092011/halo-planet-hunter/tree/9139de40cb1a3df6f7c5c2ac7c930cac990801d3) under your own account first. See the [run log](results/) for model selection and replay checks.
 
+The original Halo commit predates the evaluator. To repeat the comparison on that library, start from a full clone of the `space` branch. Export the original tree to a temporary directory and add only the evaluator folder. The recorded checks used cached weights.
+
+```bash
+set -eo pipefail
+base=$(mktemp -d)
+git -c core.autocrlf=false archive f46dfdbb0bd1217101ed308fd449485d0602d01e | tar -xf - -C "$base"
+git -c core.autocrlf=false archive HEAD competition/planet | tar -xf - -C "$base"
+(cd "$base" && python -m competition.planet.reproduce)
+```
+
 To retrain, use an empty directory on persistent scratch for outputs. The example uses /tmp.
 
 ```bash
@@ -35,7 +45,7 @@ The first command prepares the exact training messages, resolves the paths in [r
 python -m competition.planet.report --scores /tmp/scores --out /tmp/replay --platform "One H200 on Modal"
 ```
 
-Open the exported index.html locally. The replay contains every survey pair. Select **Your pick** to try a different combination of measurements. The same calculator supplies the estimates for every combination. The separately authored cases have their own scores in scores.json. To generate only the dataset, use `--prepare-only` on the training command, then run
+Open the exported index.html locally. The replay contains every survey pair. Select **Your pick**, then **Start from LoRA**. Clear just the depth to see why the radius disappears while the mass stays fixed. The same calculator supplies every combination. Append `?pair=field-Nacre-614&record=B#replay` to the file URL to open a failed replacement. These cases have their own scores in scores.json. To generate only the dataset, use `--prepare-only` on the training command, then run
 
 ```bash
 python -m competition.planet.dataset --train-file /tmp/planet/train.jsonl --out /tmp/export
@@ -43,7 +53,7 @@ python -m competition.planet.dataset --train-file /tmp/planet/train.jsonl --out 
 
 ## How to read the results
 
-The training set has 800 pairs. Each pair fixes the measurements and changes one decision. Training, development and test surveys have different catalogues, layouts and wording. The main test contains 60 pairs per seed, using 1907, 2273 and 3121. A separate set of 16 pairs uses individually written notes with cross-references. These cases probe transfer beyond the generator. No test cases enter training.
+The training set has 800 pairs. Each pair holds the measurements fixed and changes one evidence choice. For 160 training pairs and 36 survey pairs, two notes change together to alter that choice. Training, development and test surveys have different catalogues, layouts and wording. The main test contains 60 pairs per seed, using 1907, 2273 and 3121. Codex wrote a separate set of 16 pairs with cross-references across notes. These cases probe transfer beyond the generator. No test cases enter training.
 
 - **Pair accuracy** requires the right four decisions in both versions. One wrong choice fails the pair.
 - **Record accuracy** requires all four IDs in a single record. Choice accuracy counts each slot separately.

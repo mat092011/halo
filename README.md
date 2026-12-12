@@ -8,7 +8,7 @@ If an observer withdraws the only velocity fit, a transit can still support a ra
 
 ## How we tested it
 
-1. Generate 800 training pairs with one change per pair. Reserve different catalogues, layouts and wording for evaluation.
+1. Generate 800 training pairs. Each pair changes one evidence choice, sometimes by revising two notes. Reserve different catalogues, layouts and wording for evaluation.
 2. Train GPT-OSS 20B adapters with Halo LoRA on a Modal H200. Select [run D](competition/planet/results/README.md) on development data and freeze the model.
 3. Score two records per pair, four choices per record. One wrong choice fails the pair. Compare with the unmodified model and a fixed status rule.
 4. Repeat with the downloaded adapter and compare every prediction. Inspect the harder field cases separately.

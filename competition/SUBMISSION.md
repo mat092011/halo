@@ -20,8 +20,8 @@ We train the selector with Halo LoRA on a Modal H200.
 ## Result
 
 On the three matched survey draws, the base solved 8 of 180 pairs and the adapter solved 152.
-Unsupported estimates fell from 108 to 14 out of 317 missing quantities. On individually written
-cases the adapter solved 8 of 16 pairs, up from 0. It missed all 4 replacement pairs.
+Unsupported estimates fell from 108 to 14 out of 317 missing quantities. On separate cases
+written by Codex the adapter solved 8 of 16 pairs, up from 0. It missed all 4 replacement pairs.
 
 ## How to reproduce
 

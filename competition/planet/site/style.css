@@ -104,6 +104,9 @@ section + section, footer { border-top: 1px solid var(--border) }
 .controls h3 { font: 1.5rem/1.15 var(--mono); margin-top: .35rem; letter-spacing: -.04em; overflow-wrap: anywhere }
 .switches { gap: 1rem; flex-wrap: wrap }
 #pick { margin: 0 0 1.2rem }
+.pick-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .6rem }
+.pick-actions button { min-height: 38px; padding: 0 .8rem; font-size: .85rem }
+.pick-actions #use-adapter { color: var(--mint) }
 #slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin-top: .75rem }
 #slots label { color: var(--mint); font: .85rem var(--mono) }
 #slots select { display: block; width: 100%; padding: .3rem; margin-top: .3rem }

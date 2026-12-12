@@ -120,7 +120,7 @@ finetune:
   command: "python -m competition.planet.train --out /tmp/planet"
   dataset: "https://huggingface.co/datasets/mat092011/halo-planet-hunter"
   dataset_code: "competition/planet/dataset.py"
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
+  generated_with: ["Codex: GPT-6 (field cases only)"]
   eval_command: "python -m competition.planet.reproduce"
   eval_data: "https://huggingface.co/datasets/mat092011/halo-planet-hunter/tree/main"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
@@ -174,7 +174,13 @@ writeup: "https://huggingface.co/spaces/mat092011/halo-planet-hunter"
                     # a "Platforms used" section.
 artifacts: ["competition/planet/results/"]
 agents: [{name: "Codex", model: "GPT-6"}]
-notes: "The evaluation uses the measured adapter revision and checks both files. Survey pairs solved increased from 8 to 152 of 180. Unsupported estimates fell from 108 to 14 of 317. The independently written set went from 0 to 8 of 16 pairs. The adapter missed all 4 replacement pairs."
+notes: >-
+  The evaluator checks both adapter files at revision 9139de40cb1a3df6f7c5c2ac7c930cac990801d3.
+  For the base checkout add the submitted evaluator as shown in competition/planet/README.md.
+  Python generated the training examples and surveys. Codex wrote the separate field cases.
+  Data revision 92f25385f1f0babdd38fa001b81c8c7dcf70236b. Survey pairs solved increased
+  from 8 to 152 of 180. Unsupported estimates fell from 108 to 14 of 317. The field set
+  went from 0 to 8 of 16 pairs. The adapter missed all 4 replacement pairs.
 limitations: "Fictional logs with typed measurements. The estimator assumes circular edge-on orbits, small planets, uniform stellar disks and independent errors. No raw-data fitting or real surveys."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

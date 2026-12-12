@@ -139,6 +139,10 @@
               <ol id="notes"></ol>
               <div id="pick" hidden>
                 <p class="small">Choose a note for each measurement, or leave it blank. Change one choice to see which estimates depend on it.</p>
+                <div class="pick-actions">
+                  <button type="button" id="use-adapter">Start from LoRA</button>
+                  <button type="button" id="clear-picks">Clear choices</button>
+                </div>
                 <div id="slots"></div>
               </div>
               <table class="choices">
@@ -210,7 +214,7 @@
             <p>Codex (GPT-6) wrote the generator and the separate field cases. Code produced the survey labels. We chose the adapter on 30 development pairs before scoring the test set. At a learning rate of 0.00015, the simple wording gave 17 correct pairs and varied wording gave 10. Reducing the rate to 0.00004 with the same varied wording gave 19.</p>
             <p>See the <a href="https://huggingface.co/mat092011/halo-planet-hunter/tree/9139de40cb1a3df6f7c5c2ac7c930cac990801d3">adapter</a> and <a href="https://huggingface.co/datasets/mat092011/halo-planet-hunter/tree/92f25385f1f0babdd38fa001b81c8c7dcf70236b">data</a>. A second evaluation from a clean checkout with the downloaded adapter reproduced every prediction.</p>
             <h3>Reproduction</h3>
-            <p>From the root of the space branch inside the Halo image, run the following command to verify the adapter hashes and score both models. It took 55.47 and 39.31 seconds on two runs with cached weights.</p>
+            <p>Open the <a href="https://github.com/mat092011/halo/tree/space/competition/planet">code and experiment guide</a>. From the root of the space branch inside the Halo image, run the following command to verify the adapter hashes and score both models. It took 55.470 and 39.307 seconds on two runs with cached weights.</p>
             <pre><code>python -m competition.planet.reproduce</code></pre>
             <p>To retrain the LoRA adapter on the query, key, value and output projections, use the commands below. The second command evaluates the new weights.</p>
             <pre><code>python -m competition.planet.train --out /tmp/planet
