@@ -45,6 +45,8 @@ thead th { vertical-align: bottom }
 details { margin-top: 1.65rem; max-width: 52rem }
 summary { color: var(--mint); cursor: pointer }
 summary + p, pre { margin-top: .8rem }
+.breakdown-table { margin-top: 1.2rem }
+#partition td:nth-child(4) { color: var(--mint) }
 .case { margin-top: 2rem }
 #status, #edit { margin-top: .6rem }
 #target, #focus { font-family: var(--mono); font-size: 1.01rem; color: var(--mint) }

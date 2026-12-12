@@ -60,6 +60,7 @@
   function showScores() {
     const grid = report[group()];
     const scores = grid.scores;
+    showPartition();
     set("caption", "Original order · seed " + seed());
     set("cohort", cohorts[group()][0]);
     set("description", cohorts[group()][1]);
@@ -91,6 +92,28 @@
     if (key === "abstain") return "- - - -";
     if (key === "truth" || key === "rule") return log[key];
     return replies[log.idx][key][order];
+  }
+
+  function showPartition() {
+    const subset = cases.filter(item => item.group === group());
+    set("partition-name", subset.length + " pairs · seed " + seed() + " · original order");
+    element("partition").replaceChildren();
+    for (const [label, key] of methods()) {
+      let disputed = 0, background = 0, all = 0, ignored = 0;
+      for (const item of subset) {
+        const picks = item.sides.map(s => decision(s, key, 0).split(" "));
+        const ok = item.sides.map((s, i) => s.truth.split(" ").map((g, j) => picks[i][j] === g));
+        const focus = item.focus;
+        const first = ok.every(matches => matches[focus]);
+        const rest = ok.every(matches => matches.every((hit, j) => j === focus || hit));
+        disputed += Number(first);
+        background += Number(rest);
+        all += Number(first && rest);
+        ignored += Number(picks[0][focus] === picks[1][focus]);
+      }
+      const tr = row("partition", label, key);
+      for (const count of [disputed, background, all, ignored]) tr.insertCell().textContent = count;
+    }
   }
 
   function showSubset() {

@@ -88,6 +88,22 @@
         </div>
       </div>
       <details>
+        <summary>Did the selector follow the change or miss another choice?</summary>
+        <p>Each pair changes one correct choice. Count the pairs with both answers in that
+          group correct, then those with all six other answers correct. A solved pair needs both.
+          The last column counts pairs where the disputed answer never changed.</p>
+        <table class="breakdown-table">
+          <caption id="partition-name">Original order</caption>
+          <thead><tr>
+            <th scope="col">Training</th><th scope="col">Both disputed</th><th scope="col">Other six</th>
+            <th scope="col">All eight</th><th scope="col">Same answer</th>
+          </tr></thead>
+          <tbody id="partition"></tbody>
+        </table>
+        <p class="small">This separate description uses the full set and seed selected above.
+          Changing a choice can still lead to an incorrect answer.</p>
+      </details>
+      <details>
         <summary>What happens when the same ruling moves at test time?</summary>
         <p>The synthetic controls show two views of the same 128 systems. Every number, word and choice
           is fixed. Only the note carrying the ruling changes.</p>
