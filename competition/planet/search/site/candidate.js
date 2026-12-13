@@ -16,6 +16,7 @@ window.candidate = function(d,ui){
     ["Predict another observation","We saved the "+fix(d.first.period,6)+"-day prediction before opening additional images. Of 92 measurable events in the new set, 61 dimmed. A simple aperture gave 2,189 ± 598 parts per million in the crowded field."],
     ["Check the detector","A second measurement modeled how a star spreads light over neighboring pixels. It found 3,028 ± 158 ppm in the original 22 visits and 3,013 ± 195 ppm in 21 additional visits. These depths refer to the target’s light. The first aperture included other stars."],
     ["Try to break the result","We changed the pixel weights and compared unrelated times. None of 273 time shifts matched the loss. Those tests overlap and follow a large search, so they cannot give the chance of a false alarm."],
+    ["Predict a missing season","We fitted three observing seasons and predicted the fourth, repeating the check for every season. Each season’s mean dip came within five minutes of prediction. A stellar eclipse could also keep time this well."],
     ["Check for a previous report","No matching period surfaced in the catalogs we checked, including the 2,550,252 records in the MIT delivered-signal snapshot. Two signals on this target have other periods. Coverage of faint stars varies and a previous report could still exist."]
   ];
   el.innerHTML=`<section class="headline">
@@ -45,6 +46,7 @@ window.candidate = function(d,ui){
         <details><summary>How close are the two fits?</summary>
         <p class="small">Both examples use the same fitted period. The dark object improves the weighted residual score by 766.1 and the binary by 764.4. The gap is smaller than the roughly six units of scatter in the shifted-time test. Both examples were selected after seeing the observations. These scores cannot give a planet probability.</p></details>
       </section>
+      ${d.gaia?'<section class="panel pad gaia" id="gaiaStudy" tabindex="-1" aria-label="Gaia companion search"></section>':""}
       ${d.before?ui.logs(d):""}
       <section class="panel pad">
         <div class="row"><h2>Every measured event</h2><button class="csv" id="eventSave">${download} Events</button></div>
@@ -65,6 +67,7 @@ window.candidate = function(d,ui){
         <h2>What could explain the dip?</h2>
         <p>If a planet crosses this star, it would be roughly <strong>2.7 times Earth’s radius.</strong> A faint binary in the same line of sight can reproduce the dip. The planet’s mass would remain unknown.</p>
         <a href="#tests/forecast" class="goto">Explore model tests <span>→</span></a>
+        ${d.gaia?'<a href="#observe/294671640/gaia" class="goto">Test a hidden star <span>↓</span></a>':""}
       </section>
       <section class="panel pad">
         <div class="row"><h2>Which star dims?</h2><span class="key">VISTA · Ks</span></div>
@@ -243,6 +246,7 @@ window.candidate = function(d,ui){
     $("#records").closest("section").insertAdjacentHTML("beforeend",'<p class="small">The initial radius comes from a simple depth conversion. The review flags how poorly the first light curve resolves ingress. The separate physical fits above illustrate possible explanations.</p><a class="goto" href="#tests/reader">See all 257 reviews <span>→</span></a>');
   }
   draw();choice();showField();inspect(sectors[0]);
+  if(d.gaia)window.gaiaView(d.gaia,ui);
   if(d.planning)window.observationPlan(d,ui);
   return draw;
 };

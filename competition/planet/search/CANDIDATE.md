@@ -50,6 +50,8 @@ Yes. Consider two hypothetical stars of 0.55 and 0.085 solar masses together sup
 
 [Infrared images](contrast294.py) from VISTA resolve the known neighbor. When a simulated source had 2.4% of the central star's Ks light, the main contrast test recovered 48/48 directions at 1.7″ and 7/48 at 1.4″. [Using reference stars](field294.py) improved recovery to 48/48 at 1.2″ and 15/48 at 1.0″. These trials share the same frames. Infrared contrast cannot be applied directly to TESS light. A closer source remains possible. None of the inspected VISTA images caught a transit.
 
+We looked closer with [Gaia DR4 detector scans](GAIA.md). The target's peak response ranked below 19 of 64 comparison stars. All six known pairs in the same patch stood out, but two gave misleading positions. Simulated stars as bright as one example eclipsing pair usually left a detectable excess at the tested separations of 0.10″ to 0.45″. Closer alignments, fainter stars and pairs outside this grid remain open. The Gaia scan during one predicted dip showed no clear shift along its single measured direction.
+
 Independent [NEOWISE and optical measurements](ground294.py) were too noisy. The [Gaia velocities](rv294.py) have low signal and large outliers. [Photometric Doppler modulation](BEAM.md) for a possible alternating stellar eclipse was also inconclusive.
 
 ## Is this already known?

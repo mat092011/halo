@@ -390,7 +390,7 @@ function methods(){
     </div>`;
 }
 function route(){
-  const [key,id]=location.hash.slice(1).split("/");
+  const [key,id,section]=location.hash.slice(1).split("/");
   active=["rank","tests","methods","observe"].includes(key)?key:"observe";
   $all("nav a").forEach(a=>{if(a.hash==="#"+active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   redraw=null;
@@ -401,6 +401,10 @@ function route(){
   document.title=el.querySelector("h1").textContent+" · Planet Hunter";
   $("#announce").textContent=document.title;
   window.scrollTo({top:0,behavior:"instant"});
+  if(active==="observe"&&section==="gaia"&&$("#gaiaStudy")){
+    $("#gaiaStudy").focus({preventScroll:true});
+    $("#gaiaStudy").scrollIntoView({block:"start"});
+  }
 }
 let pending;
 addEventListener("resize",()=>{clearTimeout(pending);pending=setTimeout(()=>redraw?.(),70)});

@@ -289,6 +289,9 @@ def records(root):
         cases.append(variable(root, r))
     if (root / "display/extra.json").is_file():
         cases = read(root / "display/extra.json") + cases
+        for case in cases:
+            if case["id"] == "294671640":
+                case["gaia"] = read(HERE / "results/scan_view.json")
     if (root / "display/new-cases.json").is_file():
         extra = read(root / "display/new-cases.json")
         cases = cases[:2] + [extra[0], extra[-1], extra[-2], *extra[1:-2]] + cases[2:]

@@ -137,6 +137,9 @@ The [source record](CANDIDATE.md) gives the measured period, alternative explana
 the limits of catalog checks and windows for follow-up. The nickname `nastya_sunnygirl`
 applies only to this project. A matching signal on the sky could still come from a
 faint unresolved stellar pair. We claim neither confirmation nor priority.
+Try the [Gaia companion search](GAIA.md) to see how added stars change the
+response. The [11 small-radius proposals](SMALL.md) show how often the next
+pointing fails to give usable evidence.
 Compare the [resolved neighbor cases](NORTH.md), [grazing fit](GRAZING.md),
 [alternate cycles](GAIA269.md), [blended double star](PAIR.md) and
 [rediscovery of a previously reported peak](COMPANIONS.md).

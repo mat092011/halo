@@ -30,6 +30,8 @@ Try the 3× cycle comparison for TIC 275578357 and the split visit view for TIC 
 
 [Competition code](https://github.com/mat092011/halo/tree/planet-hunter) · [Primary adapter](https://huggingface.co/mat092011/planet-hunter-evidence) · [Signal rankers](https://huggingface.co/mat092011/planet-hunter-search) · [Training and tests](https://huggingface.co/datasets/mat092011/planet-hunter-search)
 
+In the Gaia panel, add a simulated star and compare the result with two real pairs. The [companion test](https://github.com/mat092011/halo/blob/planet-hunter/competition/planet/search/GAIA.md) uses ESA/Gaia/DPAC DR4 observations under [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license). Response maps show our analysis. See the writeup for full credits.
+
 ## Platforms used
 
 Modal ran the CPU searches and single-H200 training and evaluation. The original seven successful fits, four placement study fits and five search fits used 1,994, 2,067.8 and 689.4 trainer seconds respectively. We also verified Forecast with a separate 53.66-second rebuild. These times exclude setup, data collection, evaluation and unsuccessful runs. Hugging Face hosts the model and dataset repositories and this static Space. Codex assisted with research, code and preparation.
