@@ -1,8 +1,38 @@
-# Planet Hunter · Which observations still count?
+# Planet Hunter · From signal to evidence
 
-[Interactive writeup](https://huggingface.co/spaces/mat092011/planet-hunter-evidence) · [Study](competition/planet/study/README.md) · [Source checks](competition/planet/study/ARCHIVE.md) · [Adapters](https://huggingface.co/mat092011/planet-hunter-evidence) · [Dataset](https://huggingface.co/datasets/mat092011/planet-hunter-evidence)
+[Interactive writeup](https://huggingface.co/spaces/mat092011/planet-hunter-search) · [Telescope search](competition/planet/search/README.md) · [Primary study](competition/planet/study/README.md) · [Submission](competition/SUBMISSION.md)
 
-White Circle Halo Competition · `ft-gpt-oss` · Branch `planet-v2` · Team lead: @mat092011
+White Circle Halo Competition · `ft-gpt-oss` · Branch `planet-hunter` · Team lead: @mat092011
+
+Why does a star dim every 3.993 days? Following the signal from the first measurement
+to a [testable hypothesis](competition/planet/search/CANDIDATE.md) takes two decisions.
+Which signals deserve another observation? When does the evidence justify a radius?
+
+We post-trained GPT-OSS-20B with Halo for both tasks. A conventional period search
+finds dips. An adapter ranks their chances of reappearing, and a separate reader
+decides which measurements survive a review. All models see the same inputs as
+their untuned controls. The 360-pair evidence study is the primary comparison.
+
+| Test | Base GPT-OSS | Trained GPT-OSS | Other reference |
+| --- | ---: | ---: | ---: |
+| [Fictional log pairs](competition/planet/study/README.md), 360 | 2 | 306 | 117 with the earlier adapter |
+| [Paired updates built from TESS measurements](competition/planet/search/FIELD_READER.md), 257 | 16 | 252 | 257 by explicit rules |
+| [Repeat signals](competition/planet/search/SURVEYS.md), 1,000 reviews | 46 | 364 | 356 with ExtraTrees |
+| [Later fixed-time repeats](competition/planet/search/EXTENSION.md), 800 reviews | 34 | 486 | 479 with ExtraTrees, 509 with combined trees |
+
+These are separate experiments. The 1,000 reviews allow a fresh search in other
+visits. The 800 use the original timing. Repeat signals include stellar eclipses.
+In [one cautionary example](competition/planet/search/NORTH.md), all 54 events dimmed
+on schedule. Ground observations showed that a nearby star was losing the light.
+The [3.993-day case](competition/planet/search/CANDIDATE.md) also has a viable stellar
+explanation. Its informal nickname is `nastya_sunnygirl`.
+
+| Component | Checkpoints | Data and scores | Instructions |
+| --- | --- | --- | --- |
+| Evidence reader | [Adapters](https://huggingface.co/mat092011/planet-hunter-evidence) | [Logs](https://huggingface.co/datasets/mat092011/planet-hunter-evidence) | [Run the primary comparison](competition/planet/study/RUN.md) |
+| Signal rankers | [Adapters](https://huggingface.co/mat092011/planet-hunter-search) | [Surveys](https://huggingface.co/datasets/mat092011/planet-hunter-search) | [Recheck the search](competition/planet/search/README.md) |
+
+## Which observations still count?
 
 An observer replaces a stellar fit, but the decision appears in a note about velocity.
 Can GPT-OSS follow that instruction and keep the other measurements it still needs?

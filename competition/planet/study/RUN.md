@@ -1,6 +1,6 @@
 # Reproducing Planet Hunter
 
-Use the repository root on branch `planet-v2` and the public Halo Hopper image
+Use the repository root on branch `planet-hunter` and the public Halo Hopper image
 `public.ecr.aws/whitecircle/halo:hopper-1.3.1`. We used one Modal H200 per GPU job.
 The image includes all dependencies. Keep the checkout as the working directory.
 Use an empty scratch location with room for GPT-OSS and the experiment outputs.
@@ -192,5 +192,9 @@ prediction digest so that the printed examples and measured counts stay accurate
 ```bash
 ruff check .
 ruff format --check competition/planet
-python -m pytest -m cpu competition/planet -q
+python -m pytest -p tests.conftest -m cpu competition/planet/test_*.py competition/planet/study -q
 ```
+
+These are the Halo image tests of the original evidence experiments. The
+[search analysis suite](../search/README.md) runs separately with the astronomy
+and data analysis libraries listed there.
