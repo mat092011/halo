@@ -62,6 +62,11 @@ python -m competition.planet.search.ledger --root discovery
 
 - `replay` verifies SHA-256 manifests, regenerates the training examples and rescores
   the saved model outputs, including paired resampling. Use `--quick` for a shorter check.
+  The archived [Kepler commitment](historical.lock.json), prompts and model outputs
+  must match byte for byte. Windows and Linux differed in the last binary digit of
+  three recomputed log scores. The replay counts such differences and accepts at most
+  one adjacent floating-point step per derived score. All ranks, choices, quantities
+  and signal strengths must still match exactly.
 - `deep2` is the batch containing TIC 294671640. Omitting its name replays all 22 batches.
   The [locks](deep2.lock.json) preserve what was known before checking the reserve.
 - `ledger` reconciles the 2,164 fixed repeats, measured ranks and repeat counts.
@@ -72,6 +77,17 @@ The unit suite also has optional [timing checks](TIMING.md) that require the cac
 public control files. Set `HALO_TIMING_CACHE` to that cache to include them.
 See the [compact result files](results/) for the comparisons used in the manifest.
 
+## Detect and verify a signal from fresh light curves
+
+Follow [Search a star](HUNT.md) to process a new batch or try the example below.
+It downloads 13 discovery visits, finds a peak without a supplied period, matches
+the 40 inputs to an archived prediction and checks seven different visits. Use a
+new path for `first-star`. New targets need fresh GPU scores.
+
+```bash
+python -m competition.planet.search.hunt example --root discovery --out first-star
+```
+
 For an independent measurement from the original TESS images, allow network access
 and use a new scratch folder. This downloads detector pixels for the 43 visits,
 checks the recorded inputs and remeasures the 270 selected events with a separate
@@ -80,6 +96,10 @@ sky subtraction. It requires no model weights.
 ```bash
 python -m competition.planet.search.reextract --root discovery --work fresh-frames
 ```
+
+With the same images, [predict the timing of each season](ARRIVAL.md) using
+only the other three. The report includes joint uncertainty in the prediction
+and the observed dip.
 
 ## Re-run or train the rankers
 

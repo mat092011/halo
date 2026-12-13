@@ -15,6 +15,7 @@ from competition.planet.search import (
     benchmark,
     bundle,
     field_reader,
+    review,
     scout_eval,
     screen_rank,
     transfer,
@@ -60,6 +61,38 @@ def verify_manifest(folder):
     return seen
 
 
+def compare_kepler_ranks(rebuilt, archived):
+    """Only log1p score rounding may differ by one float. Keep every observed input exact."""
+    for method in review.METHODS:
+        original = [row["id"] for row in review.rank(archived["rows"], method)]
+        fresh = [row["id"] for row in review.rank(rebuilt["rows"], method)]
+        if fresh != original:
+            raise ValueError(f"Different Kepler ranking for {method}")
+    changes = 0
+    for row, old in zip(rebuilt["rows"], archived["rows"], strict=True):
+        if set(row["scores"]) != set(review.METHODS) or row["scores"].keys() != old["scores"].keys():
+            raise ValueError("Check Kepler methods")
+        for key in review.METHODS:
+            a, b = row["scores"][key], old["scores"][key]
+            if type(a) is not type(b):
+                raise ValueError(f"Different score type for {key}")
+            if a == b:
+                continue
+            if key == "signal" or a is None or not isinstance(a, float):
+                raise ValueError(f"Different score for {key}")
+            if not (math.isfinite(a) and math.isfinite(b) and math.nextafter(a, b) == b):
+                raise ValueError(f"Different Kepler score for {key}")
+            changes += 1
+
+    def without_scores(record):
+        rows = [{k: v for k, v in row.items() if k != "scores"} for row in record["rows"]]
+        return json.dumps({**record, "rows": rows}, sort_keys=True, allow_nan=False)
+
+    if without_scores(rebuilt) != without_scores(archived):
+        raise ValueError("Kepler inputs, answers or calculations changed")
+    return changes
+
+
 def readers(data, work):
     field = data / "display/reader"
     cards = work / "reader"
@@ -76,11 +109,21 @@ def readers(data, work):
     for key in ("cards", "photometry", "predictions", "prompts"):
         shutil.copyfile(blind / (key + ".json"), kepler / (key + ".json"))
     locked = benchmark.lock(kepler, kepler / "predictions.json")
-    if locked != benchmark.digest(blind / "locked.json"):
-        raise ValueError("Kepler scoring changed before unblinding")
+    seal = read(Path(__file__).with_name("historical.lock.json"))
+    if benchmark.digest(blind / "locked.json") != seal["locked"]:
+        raise ValueError("Archived pre-reveal list changed")
+    if benchmark.digest(kepler / "predictions.json") != seal["model_output"]:
+        raise ValueError("Kepler replies changed")
+    if benchmark.digest(kepler / "prompts.json") != seal["prompts"]:
+        raise ValueError("Kepler prompts changed")
+    changes = compare_kepler_ranks(read(kepler / "locked.json"), read(blind / "locked.json"))
     res = benchmark.reveal(kepler, data / "kepler/labels.json", locked)
-    check(res, read(blind / "summary.json"))
+    expected = read(blind / "summary.json")
+    if res["lock"] != locked or expected["lock"] != seal["locked"]:
+        raise ValueError("Kepler summary refers to a different prediction list")
+    check(res, {**expected, "lock": locked})
     return {
+        "kepler_score_roundoff": changes,
         "field": {k: out[k]["correct_pairs"] for k in ("tuned", "base", "structured")},
         "kepler": {k: res["ranking"][k]["top10"] for k in ("tuned", "base", "structured", "signal")},
     }

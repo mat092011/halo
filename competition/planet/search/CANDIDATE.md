@@ -42,6 +42,8 @@ The [second extraction](precise.py) learned linear pixel weights from the backgr
 
 A circular dark-object fit after these checks [refined the clock](ground294.lock.json). Epoch 3676.115633 BTJD, period 3.993057444 days, total duration 1.79 hours. BTJD means BJD in TDB minus 2,457,000. The middle 95% of [384 conditional resamples](clock294.py) span 3.9930502–3.9930678 days and 2.55–2.93 Earth radii. Using a different stellar radius moves the fit to about 3.1 Earth radii. These ranges depend on host, dilution, orbit and extraction.
 
+We also [omitted each observing season in turn](ARRIVAL.md) and predicted the dip from the other three. All four season averages arrived within five minutes of prediction. The difference in timing between odd and even events was 0.25 minutes, with a resampled interval of −3.40 to +3.80 minutes. A repeating stellar eclipse could pass both checks.
+
 ## Can eclipsing stars do this?
 
 Yes. Consider two hypothetical stars of 0.55 and 0.085 solar masses together supplying 7.11% of the observed light. Their eclipse can remove 3,491 ppm and the other eclipse just 190 ppm. At the second eclipse the measured loss is 134 ± 110 ppm for that template. Zero and 190 ppm both fit within the uncertainty. The main event profiles of that pair and a dark object differ most during ingress and egress. Their difference in weighted fit score was about 1.8 compared with about six units of scatter in the shifted-time test. No such pair was identified. A numerical counterexample shows why a planet declaration would be premature.
