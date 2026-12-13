@@ -48,7 +48,8 @@ python -m competition.planet.study.reproduce
 
 The six matched cached runs took up to 3.4875 minutes each on one H200.
 [Run guide](planet/study/RUN.md) · [Measurements](planet/study/results/) ·
-[Search replay](planet/search/README.md) · [Writeup](https://huggingface.co/spaces/mat092011/planet-hunter-search)
+[Search replay](planet/search/README.md) · [Writeup](https://huggingface.co/spaces/mat092011/planet-hunter-search) ·
+[Post on X](https://x.com/MichaelTeresh11/status/2132186952690467146)
 
 ## What it builds on
 
